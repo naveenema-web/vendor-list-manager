@@ -1,0 +1,3153 @@
+
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+<title>NAVEEN LIST MANAGER</title>
+<link rel="icon" type="image/png" href="app_icon.png" />
+<link rel="apple-touch-icon" href="app_icon.png" />
+<meta name="theme-color" content="#0d1b36" />
+<link rel="manifest" href="manifest.json" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="NAVEEN LIST" />
+<style>
+:root{--p:#1b5e20;--navy:#1e3a5f;--ai:#7c3aed;--wa:#128c7e;--bg:#f4f6f8;--tx:#1f2937;--mu:#6b7280;--bd:#e5e7eb;--ok:#16a34a;--dn:#dc2626;--buy:#2563eb;--send:#059669;--attn:#d97706}
+*{box-sizing:border-box;font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Tamil",sans-serif}
+html,body{overflow-anchor:none;touch-action:pan-y}
+body{margin:0;background:var(--bg);color:var(--tx);padding-bottom:68px}
+header.app-hdr{background:var(--p);color:#fff;padding:10px 12px;position:sticky;top:0;z-index:15;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+header.app-hdr h1{margin:0;font-size:15.5px;font-weight:900;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+
+.wrap{max-width:960px;margin:0 auto;padding:8px}
+.card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:10px;margin-bottom:10px}
+.prompt-card-hidden{display:none}
+h2{font-size:14px;margin:0 0 8px;font-weight:800;color:var(--navy)}
+button{font:inherit;border:none;border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:700;color:#fff;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.po,.sub-box,.po-meta{-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.5;cursor:not-allowed}
+.b-main{background:var(--p)}
+.b-ai{background:var(--ai)}
+.b-gps{background:#1e3a8a}
+.b-gps.live{background:#059669}
+.b-out{background:#fff;color:var(--tx);border:1px solid var(--bd)}
+.b-del{background:#fff;color:var(--dn);border:1px solid #fecaca;padding:5px 9px;font-size:12px}
+.p-btn{background:#fff;color:var(--navy);border:1px solid #cbd5e1;padding:5px 9px;font-size:11px;border-radius:7px;white-space:nowrap;font-weight:800}
+.wa-btn{background:var(--wa);color:#fff;border:1px solid var(--wa);padding:4px 8px;font-size:11px;border-radius:6px;white-space:nowrap;font-weight:700}
+.v-del-btn{background:#fff;color:var(--dn);border:1px solid #fecaca;padding:4px 8px;font-size:11px;border-radius:6px;white-space:nowrap;font-weight:800}
+.add-btn{background:var(--p);color:#fff;border:1px solid var(--p);padding:6px 12px;font-size:12px;border-radius:7px;white-space:nowrap;font-weight:800}
+.po-foot{display:flex;justify-content:flex-start;align-items:center;padding:8px 10px;background:#f8fafc;border-top:1px solid #cbd5e1}
+input,select,textarea{font:inherit;padding:7px 9px;border:1px solid var(--bd);border-radius:8px;background:#fff;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.photo-bottom-bar{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;align-items:center}
+.photo-bottom-bar button{width:100%;min-width:0;white-space:nowrap;padding:9px 6px;font-size:13px}
+@media (min-width:480px){.photo-bottom-bar{grid-template-columns:repeat(4,1fr)}.photo-bottom-bar button{font-size:13.5px}}
+.muted{color:var(--mu);font-size:12px;font-weight:600}
+
+/* CSV Box Sizing (Clean & Responsive) */
+.csv-box{width:100%;height:84px;min-height:84px;max-height:220px;resize:vertical;font-family:monospace;font-size:12px;font-weight:600;line-height:1.4;border:1.5px solid #cbd5e1;border-radius:9px;padding:8px 10px;background:#f8fafc;color:var(--tx);display:block}
+.csv-box:focus{border-color:var(--navy);background:#fff;outline:none}
+.csv-btn-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:7px}
+.csv-btn-bar button{width:100%;min-width:0;padding:8px 4px;font-size:11.5px;font-weight:800;white-space:nowrap;border-radius:8px;text-align:center}
+
+/* Search bar */
+.search-bar{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;margin-bottom:10px}
+.search-bar input{flex:1;font-size:13px;font-weight:700;color:var(--tx);border:1px solid #cbd5e1;border-radius:8px;padding:7px 10px}
+.search-bar input:focus{border-color:var(--navy);outline:none}
+.search-clear-btn{background:#fff;color:var(--tx);border:1px solid #cbd5e1;padding:7px 12px;font-size:12px;font-weight:800;border-radius:8px;white-space:nowrap}
+
+/* Quick filter bar */
+.qfilter-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:8px 10px;margin-bottom:10px}
+.qf-btn{padding:6px 11px;border-radius:8px;font-size:12px;font-weight:800;background:#f8fafc;color:var(--tx);border:1px solid #cbd5e1;white-space:nowrap}
+.qf-btn.all.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.qf-btn.buy.on{background:var(--buy);color:#fff;border-color:var(--buy)}
+.qf-btn.send.on{background:var(--send);color:#fff;border-color:var(--send)}
+.qf-btn.attn.on{background:var(--attn);color:#fff;border-color:var(--attn)}
+.qf-btn.rem.on{background:#db2777;color:#fff;border-color:#db2777}
+
+/* Photo list */
+.photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:8px}
+.photo-grid:empty{display:none;margin-bottom:0}
+.photo-item{border:1px solid #cbd5e1;border-radius:10px;padding:6px;background:#f8fafc;display:flex;flex-direction:column;gap:6px}
+.photo-item img{width:100%;height:110px;object-fit:cover;border-radius:7px;cursor:zoom-in;background:#fff}
+.photo-meta{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:11px;font-weight:700}
+.photo-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx)}
+
+/* Vendor Buy / Send drill-down summary */
+.sum{background:#fff;border:1px solid #cbd5e1;border-radius:10px;padding:10px;margin-bottom:10px}
+.sum-h{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800;font-size:14px;color:var(--navy);cursor:pointer;padding:4px 2px;user-select:none}
+.sum-h.open{margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #cbd5e1}
+.sum-body{margin-top:4px}
+.v-item{border-top:1px solid #cbd5e1;padding:6px 0}
+.v-item:first-child{border-top:none}
+.v-btn{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;background:#f8fafc;color:var(--tx);border:1px solid #cbd5e1;border-radius:8px;padding:8px 10px;text-align:left;font-size:13px;font-weight:800}
+.v-btn.on{background:#e0e7ff;border-color:#818cf8;color:#1e1b4b}
+.v-meta{font-size:11px;color:var(--tx);font-weight:800;white-space:nowrap}
+
+.mode-bar{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.m-btn{padding:6px 12px;border-radius:8px;font-size:12px;font-weight:800;background:#fff;color:var(--tx);border:1px solid #cbd5e1}
+.m-btn.buy.on{background:var(--buy);color:#fff;border-color:var(--buy)}
+.m-btn.send.on{background:var(--send);color:#fff;border-color:var(--send)}
+.m-btn.attn.on{background:var(--attn);color:#fff;border-color:var(--attn)}
+.m-btn.all.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.sub-tbl tr.vgrp td{background:#e2e8f0;text-align:left;font-weight:900;color:var(--navy);padding:7px 8px}
+.mode-grp{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap}
+
+.sub-box{border:1px solid #cbd5e1;border-radius:8px;margin-top:6px;overflow:hidden;background:#fff}
+.sub-tw{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.sub-tbl{min-width:520px;width:100%;border-collapse:collapse;font-size:12px;font-weight:700}
+.sub-tbl th{background:#334155;color:#fff;padding:6px 5px;font-size:11px;font-weight:800;text-align:center;white-space:nowrap;border:1px solid #475569}
+.sub-tbl td{border:1px solid #cbd5e1;padding:6px 5px;text-align:center;vertical-align:middle;font-weight:700}
+.sub-tbl td.dsc{text-align:left;font-weight:800;word-break:break-word}
+.sub-tbl td.sn{font-weight:800}
+.full-ov{position:fixed;inset:0;background:#fff;z-index:20;overflow:auto;-webkit-overflow-scrolling:touch;padding:env(safe-area-inset-top,0px) 10px env(safe-area-inset-bottom,0px) 10px}
+.full-top{position:sticky;top:0;background:#fff;padding:10px 0;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:2;border-bottom:1px solid #cbd5e1;margin-bottom:8px}
+.full-top .fx{background:var(--dn);color:#fff;padding:8px 14px;font-size:14px;border-radius:8px}
+.full-ov .sub-tbl{min-width:640px;font-size:15px}
+.full-ov .sub-tbl th{font-size:14px;padding:9px 6px}
+.full-ov .sub-tbl td{padding:9px 7px;font-size:15px}
+.full-ov .po-vname{font-size:15px}
+.sub-empty{padding:10px;text-align:center;color:var(--mu);font-size:12px;font-weight:700;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;margin-top:6px}
+
+/* Purchase order table */
+.po{border:1px solid #cbd5e1;border-radius:8px;background:#fff;margin-bottom:10px;overflow:hidden}
+.po-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;background:#f8fafc;font-size:13px;flex-wrap:wrap;cursor:pointer;user-select:none}
+.po.open .po-meta{border-bottom:1px solid #cbd5e1;background:#eef2ff}
+.po-vname{font-weight:800;color:var(--navy);word-break:break-word;display:flex;align-items:center;gap:6px}
+.po-arrow{font-size:11px;color:var(--mu)}
+.po-right{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.po-date{font-weight:800;color:var(--tx);white-space:nowrap;font-size:12px}
+.po-body{display:none}
+.po.open .po-body{display:block}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.tzoom{transform-origin:top left;display:inline-block;min-width:100%}
+#list table{min-width:584px;width:100%;table-layout:fixed;border-collapse:collapse;font-size:12px;font-weight:700}
+#list th{background:var(--navy);color:#fff;padding:7px 4px;font-size:11px;font-weight:800;text-align:center;white-space:nowrap;border:1px solid #2b4c78}
+#list td{border:1px solid #cbd5e1;padding:4px;text-align:center;vertical-align:middle;font-weight:700}
+#list tbody tr:nth-child(even) td{background:#f5f8fb}
+#list tr.buy td{background:#eff6ff !important}
+#list tr.send td{background:#ecfdf5 !important}
+#list tr.buy.send td{background:#f5f3ff !important}
+#list td.sn{font-weight:800}
+#list td.dsc{text-align:left;font-weight:800}
+#list td input,#list td textarea{width:100%;padding:4px 3px;font-size:12px;font-weight:700;color:var(--tx);background:transparent;border:1px solid transparent;border-radius:4px;text-align:center;font-family:inherit}
+#list td textarea{text-align:left;font-weight:800;resize:none;line-height:1.35;min-height:36px}
+#list td input:focus,#list td textarea:focus{border-color:var(--navy);background:#fff;outline:none}
+#list td input.qin{font-weight:800}
+.top-add{padding:0 4px 10px;display:flex;justify-content:flex-end}
+.vname-in{width:150px;font:inherit;font-weight:800;color:inherit;background:transparent;border:1px dashed #94a3b8;border-radius:6px;padding:2px 6px}
+.vname-in:focus{border-color:var(--navy);background:#fff;outline:none}
+.mk-wrap{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 12px}
+.mk{background:#fff;color:#374151;border:1px solid #cbd5e1;width:34px;height:34px;padding:0;font-size:13px;border-radius:6px;line-height:1}
+.mk.on-buy{background:var(--buy);color:#fff;border-color:var(--buy)}
+.mk.on-send{background:var(--send);color:#fff;border-color:var(--send)}
+.mk.on-rem{background:#db2777;color:#fff;border-color:#db2777}
+.mk.locked{opacity:.45}
+.del{background:#fff;color:var(--dn);border:1px solid #fecaca;padding:0;width:34px;height:34px;margin-left:6px;font-size:11px;border-radius:6px}
+
+.status{display:none !important}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#111;color:#fff;padding:9px 14px;border-radius:20px;font-size:13px;font-weight:700;display:none;z-index:999;max-width:90vw;text-align:center}
+#lightbox{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:250;padding:16px;gap:12px}
+#lightbox.show{display:flex}
+.lb-top{width:100%;max-width:960px;display:flex;justify-content:flex-end;align-items:center}
+.lb-exit{background:var(--dn);color:#fff;padding:8px 16px;font-size:14px;font-weight:800;border-radius:8px;letter-spacing:.5px}
+#lightbox img{max-width:100%;max-height:calc(100vh - 96px);border-radius:8px;object-fit:contain}
+
+/* Custom Non-Blocking Confirm Dialog */
+#customConfirmOv{display:none;position:fixed;inset:0;background:rgba(15,23,42,.55);z-index:500;align-items:center;justify-content:center;padding:16px}
+#customConfirmOv.show{display:flex}
+.cc-box{background:#fff;border-radius:14px;max-width:380px;width:100%;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);border:1px solid #cbd5e1}
+.cc-msg{font-size:14px;font-weight:700;color:#0f172a;line-height:1.5;white-space:pre-line;margin-bottom:14px}
+.cc-btns{display:flex;justify-content:flex-end;gap:8px}
+</style>
+</head>
+<body>
+<header class="app-hdr">
+  <h1>NAVEEN LIST MANAGER</h1>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <input type="file" id="photoInput" accept="image/*" multiple style="display:none" />
+    <div class="photo-grid" id="photoList"></div>
+    <div class="photo-bottom-bar">
+      <button type="button" class="b-main" id="btnPickPhotoBottom">🖼️ Photo add</button>
+      <button type="button" class="b-ai" id="btnShareMediaAndPromptBottom">📤 AI SHARE</button>
+      <button type="button" class="b-main" id="btnCarbonAdd">🔢 Bit count</button>
+      <button type="button" class="b-gps" id="btnGpsAdd">GPS</button>
+    </div>
+  </div>
+
+  <div class="card prompt-card-hidden">
+    <h2>📋 List Prompt</h2>
+    <textarea id="listPromptBox" rows="16" readonly style="width:100%;font-size:12px;font-weight:700;background:#f8fafc;color:var(--tx);line-height:1.5">Extract all data from the attached images into exactly ONE single CSV code block.
+
+Columns must be exactly:
+Vendor,Site,S.No,Description,Unit,Qty
+
+Mapping rules:
+1. Site: Use the table header/title at the top of each image (e.g., RCML, BARKAGAON SITE, PS AGENCIES, MANGAMPET).
+2. Vendor: Use the text from the last column. Keep exact text (e.g., "TRUS/SM"). If the List vendor name is missing/empty, set Vendor to "Unlist".
+3. S.No, Description, Unit, Qty: Copy exactly as shown in the image.
+
+Additional rule:
+- Do NOT omit any vendor. Every vendor appearing in the images must be included.
+- Include "Unlist" as a vendor where the List vendor name is missing/empty.
+- If a vendor is repeated across rows, keep it in every row where it appears.
+- Do NOT skip any rows, even if Vendor is blank, repeated, unclear, or has typos.
+
+Strict rules:
+- Do NOT change spelling or typos.
+- Copy all values exactly as shown in the image.
+- Output ONLY ONE ```csv block. No introductory or concluding text.</textarea>
+    <div class="row" style="margin-top:6px;flex-wrap:nowrap;gap:6px;align-items:center">
+      <button type="button" class="b-out" id="btnCopyPrompt">📋 Prompt Copy</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <textarea id="csvPaste" class="csv-box" placeholder="CSV உரையை இங்கே ஒட்டவும் (Vendor,Site,S.No,Description,Unit,Qty)"></textarea>
+    <div class="csv-btn-bar">
+      <button type="button" class="b-main" id="btnCsvPaste">paste add</button>
+      <button type="button" class="b-out" id="btnCsvPasteClear">Delete</button>
+      <button type="button" class="b-main" id="btnBackup">💾 Backup</button>
+      <button type="button" class="b-out" id="btnRestore">♻️ Restore</button>
+      <input type="file" id="fileRestore" accept="application/json,.json" style="display:none">
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+
+  <div class="search-bar">
+    <input type="search" id="searchInput" placeholder="Vendor, Site, Item, Unit தேடு..." autocomplete="off" />
+    <button type="button" class="search-clear-btn" id="btnSearchClear">Clear</button>
+  </div>
+  <div id="summary"></div>
+  <div id="quickFilterBar"></div>
+  <div id="list"></div>
+</div>
+
+<!-- Custom Confirmation Modal -->
+<div id="customConfirmOv">
+  <div class="cc-box">
+    <div class="cc-msg" id="ccMsg"></div>
+    <div class="cc-btns">
+      <button type="button" class="b-out" id="ccCancelBtn">இல்லை</button>
+      <button type="button" class="b-main" id="ccOkBtn">ஆம்</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+<div id="lightbox">
+  <div class="lb-top">
+    <button type="button" class="lb-exit" id="lbExit">EXIT</button>
+  </div>
+  <img id="lbImg" alt="" />
+</div>
+
+<script>
+(function(){
+"use strict";
+var KEY="vla_v8", OLD_KEYS=["vla_v7","vla_v6","vla_v5","vla_v4"];
+var MAX_PHOTOS=10;
+var S={images:[],items:[],newVendors:[]}, filter={q:"",view:"ALL"};
+var sumState={open:false, vendor:"", mode:"", full:null};
+var vendorOpen={};
+var vendorClosed={};
+var searchSnapshot=null;
+var siteState={open:false,site:null,mode:""};
+var vendorZoom={};
+var subZoom={};
+var ZMIN=0.5, ZMAX=1.0;
+var edit={timer:null,key:""};
+var pinned={};
+var colSiteLabel="Site Name";
+var heavyBusy={};
+var REFRESH_MS=3000;
+
+var COLS={
+  vendor:["vendor","supplier","party"],
+  site:["site","sitename","location"],
+  sno:["sno","slno","sl","serial","no"],
+  item:["description","item","itemdescription","itemname","material","name"],
+  uom:["unit","uom"],
+  qty:["qty","quantity"]
+};
+var VENDOR_ALIASES={GROWWL:"GROWWEL"};
+
+function $(id){return document.getElementById(id)}
+function uid(){return "i"+Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function up(s){return String(s==null?"":s).trim().toUpperCase()}
+function cleanText(s){return String(s==null?"":s).replace(/\s+/g," ").trim()}
+function stripMm(s){return String(s==null?"":s).replace(/\s{2,}/g," ").trim()}
+function normVendorName(s){
+  var v=cleanText(String(s==null?"":s).replace(/^["']+|["']+$/g,"").replace(/\s*\/\s*/g,"/")).toUpperCase();
+  return VENDOR_ALIASES[v]||v;
+}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fq(n){
+  if(n==null || n==="") return "";
+  var v=Number(n);
+  if(isNaN(v)) return "";
+  return v%1===0?String(v):String(Math.round(v*1000)/1000);
+}
+function toast(m){var t=$("toast");if(!t)return;t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(function(){t.style.display="none"},2600)}
+function status(type,msg){var s=$("status");if(!s)return;s.className="status "+type;s.textContent=msg}
+
+function deferHeavy(key,fn){
+  if(heavyBusy[key]){toast("ஏற்கனவே தயாராகிறது…");return;}
+  heavyBusy[key]=true;
+  requestAnimationFrame(function(){
+    setTimeout(function(){
+      Promise.resolve().then(fn).catch(function(){toast("பிழை ஏற்பட்டது")}).then(function(){heavyBusy[key]=false;});
+    },0);
+  });
+}
+
+function syncSearchState(prevQ,nextQ){
+  var wasSearching=!!String(prevQ||"").trim();
+  var nowSearching=!!String(nextQ||"").trim();
+  if(!wasSearching && nowSearching){
+    searchSnapshot={
+      vendorOpen:Object.assign({},vendorOpen),
+      vendorClosed:Object.assign({},vendorClosed),
+      sumState:Object.assign({},sumState),
+      siteState:Object.assign({},siteState)
+    };
+  }else if(wasSearching && !nowSearching && searchSnapshot){
+    vendorOpen=Object.assign({},searchSnapshot.vendorOpen);
+    vendorClosed=Object.assign({},searchSnapshot.vendorClosed);
+    if(searchSnapshot.sumState) sumState=Object.assign({},searchSnapshot.sumState);
+    if(searchSnapshot.siteState) siteState=Object.assign({},searchSnapshot.siteState);
+    searchSnapshot=null;
+  }
+}
+
+function formatDate(ts){
+  var d=ts?new Date(ts):new Date();
+  if(isNaN(d.getTime())) d=new Date();
+  var dd=String(d.getDate()).padStart(2,"0");
+  var mm=String(d.getMonth()+1).padStart(2,"0");
+  var yyyy=d.getFullYear();
+  return dd+"/"+mm+"/"+yyyy;
+}
+function vendorDateText(arr){
+  if(!arr || !arr.length) return formatDate(Date.now());
+  var maxTs=arr.reduce(function(m,it){return Math.max(m,Number(it.ts)||0)},0);
+  return formatDate(maxTs||Date.now());
+}
+function normUom(raw){
+  var u=up(raw).replace(/[^A-Z]/g,"");
+  var map={L:"LTR",LITRE:"LTR",LITER:"LTR",NO:"NOS",PC:"NOS",PCS:"NOS",KGS:"KG",SETS:"SET",BAGS:"BAG",
+    BOXES:"BOX",M:"MTR",METER:"MTR",PKTS:"PKT",ROLLS:"ROLL",MT:"TON",NUM:"NOS",NUMS:"NOS"};
+  return map[u]||u||"";
+}
+function buySendLabel(it){
+  if(it.buy && it.send) return "Buy + Send";
+  if(it.buy) return "Buy";
+  if(it.send) return "Send";
+  return "-";
+}
+
+/* Custom non-blocking confirmation dialog */
+function askUserConfirm(message, onYes){
+  var ov=$("customConfirmOv");
+  var msgEl=$("ccMsg");
+  var okBtn=$("ccOkBtn");
+  var cancelBtn=$("ccCancelBtn");
+  if(!ov || !msgEl || !okBtn || !cancelBtn){
+    if(typeof onYes==="function") onYes();
+    return;
+  }
+  msgEl.textContent=message;
+  ov.classList.add("show");
+  function cleanup(){
+    ov.classList.remove("show");
+    okBtn.onclick=null;
+    cancelBtn.onclick=null;
+  }
+  okBtn.onclick=function(){ cleanup(); if(typeof onYes==="function") onYes(); };
+  cancelBtn.onclick=function(){ cleanup(); };
+}
+
+/* Shared Tamil Female Voice Synthesizer (Used by GPS Voice Alerts) */
+function speakAppTamil(text){
+  var msgText=String(text||"").trim();
+  if(!msgText) return;
+  try{
+    if(!("speechSynthesis" in window)) return;
+    if(window.speechSynthesis.speaking || window.speechSynthesis.pending){
+      window.speechSynthesis.cancel();
+    }
+    var voices=window.speechSynthesis.getVoices()||[];
+    var chosen=null;
+    var taVoices=voices.filter(function(v){return /ta/i.test(v.lang||"");});
+    if(taVoices.length){
+      chosen=taVoices.filter(function(v){return /female|woman|lekha|kalpana|heera|pallavi|shruti|swara/i.test(v.name||"");})[0]||taVoices[0];
+    }else{
+      var inVoices=voices.filter(function(v){return /en[-_]IN|hi[-_]IN/i.test(v.lang||"");});
+      if(inVoices.length){
+        chosen=inVoices.filter(function(v){return /female|woman|lekha|veena|raveena|aditi|neerja/i.test(v.name||"");})[0]||inVoices[0];
+      }
+    }
+    var u=new SpeechSynthesisUtterance(msgText);
+    if(chosen){ u.voice=chosen; u.lang=chosen.lang||"ta-IN"; }
+    else{ u.lang="ta-IN"; }
+    u.rate=1.08;
+    u.pitch=1.05;
+    u.volume=1.0;
+    window._activeSpeechUtterance=u;
+    u.onend=function(){ window._activeSpeechUtterance=null; };
+    u.onerror=function(){ window._activeSpeechUtterance=null; };
+    window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+window.speakAppTamil=speakAppTamil;
+
+/* ---------- Data Load / Save / Backup / Restore ---------- */
+function load(){
+  try{
+    var raw=null;
+    try{raw=localStorage.getItem(KEY)}catch(e){}
+    for(var i=0;i<OLD_KEYS.length&&!raw;i++){
+      try{raw=localStorage.getItem(OLD_KEYS[i])}catch(e){}
+    }
+    var d=JSON.parse(raw||"null");
+    if(d){
+      S.images=Array.isArray(d.images)?d.images.slice(0,MAX_PHOTOS):[];
+      S.newVendors=Array.isArray(d.newVendors)?d.newVendors:[];
+      S.items=(Array.isArray(d.items)?d.items:[]).map(function(it){
+        var o=Object.assign({sno:"",site:"",imageId:null},it);
+        o.vendor=normVendorName(o.vendor)||"UNLIST";
+        o.item=stripMm(o.item);
+        o.buy=!!(o.buy||o.mark==="BUY"||o.bought);
+        o.rem=!!o.rem;
+        o.send=!!(o.send||o.mark==="SEND");
+        if(!o.buy) o.send=false;
+        delete o.mark;delete o.bought;
+        return o;
+      });
+    }
+  }catch(e){}
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S));return true}
+  catch(e){toast("சேமிப்பு நிரம்பியது. சில படங்களை நீக்கவும்.");return false}
+}
+function bkPad(n){return String(n).padStart(2,"0")}
+function backupData(){
+  var cRaw=null, gRaw=null;
+  try{ cRaw=JSON.parse(localStorage.getItem("naveen_carbon_counter_v2")||"null"); }catch(e){}
+  try{ gRaw=JSON.parse(localStorage.getItem("autoShops_v3")||"null"); }catch(e){}
+  var payload={app:"NAVEEN LIST MANAGER",savedAt:new Date().toISOString(),data:S,carbon:cRaw,gps:gRaw};
+  var blob=new Blob([JSON.stringify(payload)],{type:"application/json"});
+  var url=URL.createObjectURL(blob);
+  var d=new Date();
+  var stamp=d.getFullYear()+"-"+bkPad(d.getMonth()+1)+"-"+bkPad(d.getDate())+"_"+bkPad(d.getHours())+bkPad(d.getMinutes());
+  var a=document.createElement("a");
+  a.href=url;
+  a.download="NAVEEN-BACKUP-"+stamp+".json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},4000);
+  toast("Backup தயாரானது");
+}
+function restoreData(file){
+  var fr=new FileReader();
+  fr.onload=function(){
+    var d;
+    try{ d=JSON.parse(fr.result); }catch(e){ toast("தவறான backup கோப்பு"); return; }
+    var data=(d&&d.data)?d.data:d;
+    if(!data||!Array.isArray(data.items)){ toast("தவறான backup கோப்பு"); return; }
+    askUserConfirm("தற்போதைய தரவுகள் அனைத்தும் இந்த backup-ஆல் மாற்றப்படும். தொடரலாமா?", function(){
+      try{ localStorage.setItem(KEY,JSON.stringify(data)); }catch(e){ toast("சேமிப்பு நிரம்பியது"); return; }
+      if(d&&d.carbon){ try{ localStorage.setItem("naveen_carbon_counter_v2", JSON.stringify(d.carbon)); }catch(e){} }
+      if(d&&d.gps){ try{ localStorage.setItem("autoShops_v3", JSON.stringify(d.gps)); }catch(e){} }
+      location.reload();
+    });
+  };
+  fr.readAsText(file);
+}
+
+/* ---------- Photo Add & Share ---------- */
+function compressPhoto(file){
+  return new Promise(function(res,rej){
+    var r=new FileReader();
+    r.onerror=rej;
+    r.onload=function(e){
+      var img=new Image();
+      img.onerror=rej;
+      img.onload=function(){
+        var maxSide=1280;
+        var scale=Math.min(1,maxSide/Math.max(img.width,img.height));
+        var c=document.createElement("canvas");
+        c.width=Math.round(img.width*scale);
+        c.height=Math.round(img.height*scale);
+        c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+        res(c.toDataURL("image/jpeg",0.82));
+      };
+      img.src=e.target.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+function addPhotos(files){
+  var remaining=MAX_PHOTOS-S.images.length;
+  if(remaining<=0){ toast("அதிகபட்சம் "+MAX_PHOTOS+" போட்டோ வரை மட்டுமே அனுமதிக்கப்படும்"); return; }
+  var allImg=[].slice.call(files||[]).filter(function(f){return /^image\//.test(f.type)});
+  if(!allImg.length){toast("படங்களைத் தேர்ந்தெடுக்கவும்");return}
+  var accepted=allImg.slice(0,remaining);
+  var skippedCount=allImg.length-accepted.length;
+  Promise.all(accepted.map(function(f){
+    return compressPhoto(f).then(function(dataUrl){
+      return {id:uid(),name:(f.name||"PHOTO").replace(/\.[^/.]+$/,""),dataUrl:dataUrl};
+    });
+  })).then(function(addedList){
+    S.images=S.images.concat(addedList).slice(0,MAX_PHOTOS);
+    save();
+    renderPhotos();
+    if(skippedCount>0) toast(addedList.length+" சேர்க்கப்பட்டது ("+skippedCount+" தவிர்க்கப்பட்டது)");
+    else toast(addedList.length+" போட்டோ சேர்க்கப்பட்டது ("+S.images.length+"/"+MAX_PHOTOS+")");
+  }).catch(function(){ toast("சில படங்களைச் சேர்க்க முடியவில்லை"); });
+}
+function renderPhotos(){
+  var count=S.images.length;
+  if($("btnPickPhotoBottom")) $("btnPickPhotoBottom").disabled=(count>=MAX_PHOTOS);
+  if(!count){ $("photoList").innerHTML=""; return; }
+  $("photoList").innerHTML=S.images.map(function(im,idx){
+    return '<div class="photo-item">'
+      +'<img src="'+im.dataUrl+'" data-photo-zoom="'+esc(im.id)+'" alt="" />'
+      +'<div class="photo-meta"><span class="photo-name">'+(idx+1)+'. '+esc(im.name)+'</span>'
+      +'<button type="button" class="b-del" data-photo-del="'+esc(im.id)+'" title="நீக்கு">🗑</button></div>'
+      +'</div>';
+  }).join("");
+}
+function openPhotoPicker(){
+  if(S.images.length>=MAX_PHOTOS){ toast("அதிகபட்சம் "+MAX_PHOTOS+" போட்டோ வரை மட்டுமே"); return; }
+  $("photoInput").value="";
+  $("photoInput").click();
+}
+function clearAllPhotos(){ S.images=[]; save(); renderPhotos(); }
+function copyPromptNow(txt){
+  if(!txt) return;
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).catch(function(){});
+  var ta=document.createElement("textarea");
+  ta.value=txt; ta.setAttribute("readonly",""); ta.style.position="fixed"; ta.style.opacity="0";
+  document.body.appendChild(ta); ta.focus(); ta.select();
+  try{document.execCommand("copy");}catch(e){}
+  ta.remove();
+}
+function dataUrlToFile(dataUrl, fileName, idx){
+  var parts=String(dataUrl||"").split(",");
+  if(parts.length<2) return null;
+  var mimeMatch=parts[0].match(/data:([^;]+);base64/);
+  var mime=(mimeMatch && mimeMatch[1]) || "image/jpeg";
+  var bin=atob(parts[1]);
+  var arr=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+  var safeBase=String(fileName||("photo_"+(idx+1))).replace(/[^a-zA-Z0-9_-]+/g,"_")||("photo_"+(idx+1));
+  return new File([arr], safeBase+"_"+(idx+1)+".jpg", {type:mime});
+}
+function canShareFiles(files){
+  if(!navigator.share || !files || !files.length) return false;
+  try{ return typeof navigator.canShare==="function"?!!navigator.canShare({files:files}):true; }catch(e){ return false; }
+}
+async function shareMediaAndPrompt(){
+  var promptText=($("listPromptBox").value||"").trim();
+  copyPromptNow(promptText);
+  var files=S.images.map(function(im,i){ return dataUrlToFile(im.dataUrl, im.name, i); }).filter(Boolean);
+  if(!navigator.share){ toast("இந்த பிரவுசரில் Share வசதி இல்லை — Prompt Copy செய்யப்பட்டது"); return; }
+  if(files.length){
+    if(canShareFiles(files)){
+      try{
+        await navigator.share({title:"Photos & Prompt",text:promptText,files:files});
+        clearAllPhotos(); toast("Photo & Prompt பகிரப்பட்டது"); return;
+      }catch(err){
+        if(err && err.name==="AbortError"){ toast("பகிர்வு ரத்து செய்யப்பட்டது"); return; }
+        try{
+          await navigator.share({title:"Photos",files:files});
+          clearAllPhotos(); toast("Photo பகிரப்பட்டது — Prompt Copy ஆக உள்ளது"); return;
+        }catch(err2){ if(err2 && err2.name==="AbortError"){ toast("பகிர்வு ரத்து செய்யப்பட்டது"); return; } }
+      }
+    }
+    files.forEach(function(f){ downloadBlob(f, f.name); });
+    toast("போட்டோக்கள் சேமிக்கப்பட்டன & Prompt Copy செய்யப்பட்டது");
+    return;
+  }
+  try{
+    await navigator.share({title:"Prompt",text:promptText});
+    toast("Prompt பகிரப்பட்டது");
+  }catch(err){
+    if(err && err.name==="AbortError") toast("பகிர்வு ரத்து செய்யப்பட்டது");
+    else toast("Prompt Copy செய்யப்பட்டது");
+  }
+}
+
+/* ---------- Table-Only Pinch-to-Zoom ---------- */
+function applyScaleToContainer(container, scale, saveKey, storeMap){
+  if(!container) return;
+  var box=container.querySelector(".tzoom");
+  var tbl=container.querySelector("table");
+  if(!box || !tbl) return;
+  scale=Math.max(ZMIN,Math.min(ZMAX,scale));
+  if(saveKey && storeMap) storeMap[saveKey]=scale;
+  box.style.transform="scale("+scale+")";
+  box.style.width=(tbl.offsetWidth*scale)+"px";
+  box.style.height=(tbl.offsetHeight*scale)+"px";
+}
+function applyTableScale(sec, scale){
+  if(!sec) return;
+  applyScaleToContainer(sec, scale, sec.getAttribute("data-vendor")||"", vendorZoom);
+}
+function applySubScale(boxEl, scale){
+  if(!boxEl) return;
+  applyScaleToContainer(boxEl, scale, boxEl.getAttribute("data-subkey")||"", subZoom);
+}
+function syncAllTableSizes(){
+  document.querySelectorAll(".po").forEach(function(sec){
+    var v=sec.getAttribute("data-vendor")||"";
+    applyTableScale(sec,Math.min(ZMAX,vendorZoom[v]||1));
+  });
+  document.querySelectorAll(".sub-box").forEach(function(boxEl){
+    var key=boxEl.getAttribute("data-subkey")||"";
+    applySubScale(boxEl,Math.min(ZMAX,subZoom[key]||1));
+  });
+}
+function bindPinchOnArea(areaEl, opts){
+  var pinch={active:false,startDist:0,startScale:1,target:null,moved:false};
+  var tap={time:0,x:0,y:0,key:""};
+  function touchDist(t){ return Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY); }
+  function isInteractive(el){ return !!(el && el.closest && el.closest("input,textarea,button,select,a")); }
+  areaEl.addEventListener("touchstart",function(e){
+    if(e.touches.length===2){
+      var info=opts.resolveTarget(e.target);
+      if(!info || !info.el) return;
+      pinch.active=true; pinch.moved=true; pinch.startDist=touchDist(e.touches);
+      pinch.startScale=Math.min(ZMAX,info.currentScale); pinch.target=info; tap.time=0;
+    }else if(e.touches.length===1){ pinch.moved=false; }
+  },{passive:true});
+  areaEl.addEventListener("touchmove",function(e){
+    if(!pinch.active || e.touches.length!==2 || !pinch.target) return;
+    e.preventDefault(); e.stopPropagation();
+    var dist=touchDist(e.touches);
+    if(pinch.startDist>0) opts.applyScale(pinch.target.el,pinch.startScale*(dist/pinch.startDist));
+  },{passive:false});
+  areaEl.addEventListener("touchend",function(e){
+    if(e.touches.length<2){ pinch.active=false; pinch.target=null; }
+    if(e.touches.length===0 && !pinch.moved && e.changedTouches.length===1){
+      if(isInteractive(e.target)) return;
+      var info=opts.resolveTarget(e.target);
+      if(!info || !info.el) return;
+      var t=e.changedTouches[0], now=Date.now();
+      if(now-tap.time>0 && now-tap.time<300 && Math.hypot(t.clientX-tap.x,t.clientY-tap.y)<35 && tap.key===info.key){
+        tap.time=0;
+        if(info.currentScale!==1){ opts.applyScale(info.el,1); if(info.tw) info.tw.scrollLeft=0; toast((info.label||"அட்டவணை")+" — 100%"); }
+      }else{ tap={time:now,x:t.clientX,y:t.clientY,key:info.key}; }
+    }
+  },{passive:true});
+  areaEl.addEventListener("dblclick",function(e){
+    if(isInteractive(e.target)) return;
+    var info=opts.resolveTarget(e.target);
+    if(!info || !info.el) return;
+    if(info.currentScale!==1){ opts.applyScale(info.el,1); if(info.tw) info.tw.scrollLeft=0; toast((info.label||"அட்டவணை")+" — 100%"); }
+  });
+}
+function bindPinchZoom(){
+  bindPinchOnArea($("list"),{
+    resolveTarget:function(targetEl){
+      var tw=targetEl.closest && targetEl.closest(".tw");
+      if(!tw) return null;
+      var sec=tw.closest(".po");
+      if(!sec) return null;
+      var v=sec.getAttribute("data-vendor")||"";
+      return {el:sec,tw:tw,key:"po:"+v,label:v,currentScale:vendorZoom[v]||1};
+    },
+    applyScale:applyTableScale
+  });
+  bindPinchOnArea($("summary"),{
+    resolveTarget:function(targetEl){
+      var tw=targetEl.closest && targetEl.closest(".sub-tw");
+      if(!tw) return null;
+      var box=tw.closest(".sub-box");
+      if(!box) return null;
+      var key=box.getAttribute("data-subkey")||"";
+      return {el:box,tw:tw,key:"sub:"+key,label:key,currentScale:subZoom[key]||1};
+    },
+    applyScale:applySubScale
+  });
+}
+
+/* ---------- CSV Parsing & Import ---------- */
+function stripCodeFences(text){
+  return String(text||"").replace(/^\uFEFF/,"").replace(/```[a-zA-Z0-9_-]*\s*/g,"").replace(/```/g,"").trim();
+}
+function parseCsv(text){
+  text=String(text||"").replace(/^\uFEFF/,"");
+  var rows=[], row=[], cur="", q=false;
+  for(var i=0;i<text.length;i++){
+    var c=text.charAt(i);
+    if(q){
+      if(c==='"'){
+        var nxt=text.charAt(i+1);
+        if(nxt==='"'){cur+='"';i++;}
+        else if(nxt==="," || nxt==="\r" || nxt==="\n" || nxt===""){q=false;}
+        else{cur+='"';}
+      }else cur+=c;
+    }else{
+      if(c==='"' && cur.trim()==="") q=true;
+      else if(c===","){ row.push(cur); cur=""; }
+      else if(c==="\r") continue;
+      else if(c==="\n"){
+        row.push(cur);
+        if(row.some(function(x){return String(x).trim()!==""})) rows.push(row);
+        row=[]; cur="";
+      }else cur+=c;
+    }
+  }
+  row.push(cur);
+  if(row.some(function(x){return String(x).trim()!==""})) rows.push(row);
+  return rows;
+}
+function normKey(s){return String(s||"").toLowerCase().replace(/[^a-z]/g,"")}
+function mapHeader(cells){
+  var map={};
+  cells.forEach(function(c,i){
+    var k=normKey(c);
+    for(var f in COLS){ if(map[f]===undefined && COLS[f].indexOf(k)>=0){map[f]=i;break} }
+  });
+  return map;
+}
+function cell(c,map,k){ return map[k]===undefined?"":cleanText(c[map[k]]==null?"":c[map[k]]); }
+function csvToItems(rows){
+  var map=null,start=0;
+  for(var h=0;h<Math.min(rows.length,5);h++){
+    var m=mapHeader(rows[h]);
+    if(m.item!==undefined){map=m;start=h+1;break}
+  }
+  if(!map){map={vendor:0,site:1,sno:2,item:3,uom:4,qty:5};start=0}
+  var out=[];
+  for(var i=start;i<rows.length;i++){
+    var c=rows[i];
+    if(c.length>6 && map.item===3 && map.uom===4 && map.qty===5){
+      c=[c[0],c[1],c[2],c.slice(3,c.length-2).join(","),c[c.length-2],c[c.length-1]];
+    }
+    var item=stripMm(cell(c,map,"item"));
+    if(!item) continue;
+    var vendor=normVendorName(cell(c,map,"vendor")) || "UNLIST";
+    var rawQty=cell(c,map,"qty").replace(/,/g,"");
+    out.push({
+      vendor:vendor,
+      site:up(cell(c,map,"site")),
+      sno:cell(c,map,"sno"),
+      item:up(item),
+      qty:rawQty===""?"":(parseFloat(rawQty)||0),
+      uom:normUom(cell(c,map,"uom")||"")
+    });
+  }
+  return out;
+}
+function keyOf(it){return [it.vendor,it.site,it.sno,it.item,it.qty,it.uom].join("|")}
+function syncListToGps(createMissing){
+  if(window.GpsApp && typeof window.GpsApp.syncFromNaveenList==="function"){
+    window.GpsApp.syncFromNaveenList(S.items,{createMissing:createMissing!==false});
+  }
+}
+function importCsvText(text){
+  try{
+    text=stripCodeFences(text);
+    var firstLine=text.split(/\r?\n/)[0]||"";
+    if(firstLine.indexOf("\t")>=0 && firstLine.indexOf(",")<0) text=text.replace(/\t/g,",");
+    var rows=parseCsv(text);
+    var found=csvToItems(rows);
+    if(!found.length){toast("CSV-ல் பொருட்கள் கிடைக்கவில்லை");return false}
+    var seen={};
+    S.items.forEach(function(it){seen[keyOf(it)]=true});
+    var base=Date.now(),added=0,skipped=0;
+    found.forEach(function(x,i){
+      var k=keyOf(x);
+      if(seen[k]){skipped++;return}
+      seen[k]=true;
+      S.items.push(Object.assign({id:uid(),imageId:null,buy:false,send:false,rem:false,ts:base+i},x));
+      added++;
+    });
+    save();
+    syncListToGps(true);
+    render();
+    toast(added+" பொருட்கள் சேர்க்கப்பட்டன & GPS கடைகளில் இணைக்கப்பட்டன");
+    return true;
+  }catch(err){
+    toast("CSV பிழை: "+(err.message||err));
+    return false;
+  }
+}
+
+/* ---------- Vendor CRUD & Filtering ---------- */
+function topAddHtml(){ return '<div class="top-add"><button type="button" class="add-btn" data-add-new="1">ADD</button></div>'; }
+function isNewV(v){return (S.newVendors||[]).indexOf(v)>=0 || /^NEW VENDOR \d+$/.test(v)}
+function sortNewFirst(groups){
+  var nv=S.newVendors||[], cnt={};
+  S.items.forEach(function(x){var k=normVendorName(x.vendor)||"UNLIST";cnt[k]=(cnt[k]||0)+1;});
+  var normal=groups.filter(function(g){return nv.indexOf(g.vendor)<0}).sort(function(a,b){return (cnt[b.vendor]||0)-(cnt[a.vendor]||0)});
+  var news=nv.slice().reverse().map(function(v){return groups.filter(function(g){return g.vendor===v})[0]}).filter(Boolean);
+  return normal.concat(news);
+}
+function newVendorName(){
+  var names={};
+  S.items.forEach(function(x){names[normVendorName(x.vendor)]=true;});
+  var n=1; while(names["NEW VENDOR "+n]) n++;
+  return "NEW VENDOR "+n;
+}
+function renameVendor(oldName,newRaw){
+  var nn=normVendorName(newRaw);
+  if(!nn){ toast("Vendor பெயரை உள்ளிடவும்"); render(); return; }
+  if(nn===oldName) return;
+  S.items.forEach(function(x){ if(normVendorName(x.vendor)===oldName) x.vendor=nn; });
+  if(S.newVendors) S.newVendors=S.newVendors.map(function(x){return x===oldName?nn:x});
+  if(vendorOpen[oldName]){ vendorOpen[nn]=true; delete vendorOpen[oldName]; }
+  if(window.GpsApp && typeof window.GpsApp.renameShopVendor==="function") window.GpsApp.renameShopVendor(oldName,nn);
+  save(); syncListToGps(true); render();
+  toast(nn+" — பெயர் மாற்றப்பட்டது");
+}
+function addVendorRow(v){
+  var vendorName=normVendorName(v)||"UNLIST";
+  vendorOpen[vendorName]=true;
+  filter.view="ALL"; filter.q="";
+  if($("searchInput")) $("searchInput").value="";
+  var vItems=S.items.filter(function(x){return x.vendor===vendorName});
+  var newItem={id:uid(),imageId:null,vendor:vendorName,site:"",sno:String(vItems.length+1),item:"",qty:"",uom:"",buy:false,send:false,rem:false,ts:Date.now()};
+  S.items.push(newItem);
+  pinned[newItem.id]=true;
+  save(); syncListToGps(true); replaceVendorSection(vendorName);
+  var rowEl=findKey("r:"+newItem.id);
+  if(rowEl){ var siteInput=rowEl.querySelector('[data-f="site"]'); if(siteInput) siteInput.focus(); }
+  toast(vendorName+" — புதிய Row சேர்க்கப்பட்டது");
+}
+function deleteVendorSection(v){
+  var vendorName=normVendorName(v);
+  if(!vendorName) return;
+  var count=S.items.filter(function(x){return x.vendor===vendorName}).length;
+  askUserConfirm('"'+vendorName+'" Vendor-ன் அனைத்து ('+count+') பொருட்களையும் நீக்கவா?', function(){
+    S.items=S.items.filter(function(x){return x.vendor!==vendorName});
+    if(S.newVendors) S.newVendors=S.newVendors.filter(function(x){return x!==vendorName});
+    delete vendorOpen[vendorName]; delete vendorZoom[vendorName];
+    if(sumState.vendor===vendorName){ sumState.vendor=""; sumState.mode=""; }
+    save(); syncListToGps(false); render();
+    toast(vendorName+" நீக்கப்பட்டது");
+  });
+}
+
+function numberRows(rows){
+  var sorted=rows.slice().sort(function(a,b){return (a.ts||0)-(b.ts||0)});
+  var m={}; sorted.forEach(function(it,i){ m[it.id]=i+1; });
+  return {rows:sorted,sn:m};
+}
+function serialMap(){
+  var sorted=S.items.slice().sort(function(a,b){return (a.ts||0)-(b.ts||0)});
+  var count={},map={};
+  sorted.forEach(function(it){ count[it.vendor]=(count[it.vendor]||0)+1; map[it.id]=count[it.vendor]; });
+  return map;
+}
+function matchQ(it){
+  var q=String(filter.q||"").trim().toUpperCase();
+  if(!q) return true;
+  return cleanText(it.item+" "+it.vendor+" "+it.site+" "+it.uom).toUpperCase().indexOf(q)>=0;
+}
+function viewOk(it){
+  if(pinned[it.id]) return true;
+  if(filter.view==="BUY") return !!it.buy;
+  if(filter.view==="SEND") return !!it.send;
+  if(filter.view==="ATTN") return !it.buy && !it.send;
+  if(filter.view==="REM") return !!it.rem;
+  return true;
+}
+function visible(){ return S.items.filter(function(it){return viewOk(it) && matchQ(it)}); }
+function syncDetailVisibility(){
+  var searching=!!(filter.q && filter.q.trim());
+  var detailOpen=!searching && (sumState.open||siteState.open);
+  $("list").style.display=detailOpen?"none":"";
+  $("quickFilterBar").innerHTML=quickFilterHtml();
+}
+function quickFilterHtml(){
+  if(sumState.open||siteState.open) return "";
+  var qMatched=S.items.filter(matchQ);
+  if(!qMatched.length) return "";
+  var allCount=qMatched.length;
+  var buyCount=qMatched.filter(function(x){return !!x.buy}).length;
+  var sendCount=qMatched.filter(function(x){return !!x.send}).length;
+  var attnCount=qMatched.filter(function(x){return !x.buy && !x.send}).length;
+  var remCount=qMatched.filter(function(x){return !!x.rem}).length;
+  var mkBtn=function(code,cls,label,count){
+    return '<button type="button" class="qf-btn '+cls+(filter.view===code?' on':'')+'" data-qf="'+code+'">'+label+' ('+count+')</button>';
+  };
+  return '<div class="qfilter-bar">'+mkBtn("ALL","all","All",allCount)+mkBtn("BUY","buy","Buy only",buyCount)+mkBtn("SEND","send","Send only",sendCount)+mkBtn("ATTN","attn","Look",attnCount)+mkBtn("REM","rem","❤️ Reminder",remCount)+'</div>';
+}
+function groupBy(list){
+  var m={};
+  list.forEach(function(it){
+    var v=normVendorName(it.vendor)||"UNLIST";
+    (m[v]=m[v]||[]).push(it);
+  });
+  return Object.keys(m).sort().map(function(v){
+    return {vendor:v,items:m[v].slice().sort(function(a,b){return (a.ts||0)-(b.ts||0)})};
+  });
+}
+
+/* ---------- Canvas PNG & PDF Export ---------- */
+function wrapCanvasText(ctx, text, maxWidth){
+  var words=String(text||"").split(/\s+/).filter(Boolean);
+  if(!words.length) return [""];
+  var lines=[], cur="";
+  for(var i=0;i<words.length;i++){
+    var w=words[i];
+    if(ctx.measureText(w).width>maxWidth){
+      if(cur){lines.push(cur);cur=""}
+      var part="";
+      for(var c=0;c<w.length;c++){
+        var testP=part+w.charAt(c);
+        if(ctx.measureText(testP).width>maxWidth && part){ lines.push(part);part=w.charAt(c); }
+        else part=testP;
+      }
+      cur=part;
+    }else{
+      var test=cur?(cur+" "+w):w;
+      if(ctx.measureText(test).width>maxWidth && cur){ lines.push(cur);cur=w; }
+      else cur=test;
+    }
+  }
+  if(cur) lines.push(cur);
+  return lines;
+}
+function pickScale(w,h){
+  var s=4, maxPx=24000000;
+  if(w*h*s*s>maxPx) s=Math.max(1.5, Math.sqrt(maxPx/(w*h)));
+  return s;
+}
+function renderRowsAsCanvas(titleText, dateText, rows, sn, includeBuySend){
+  return new Promise(function(resolve){
+    if(!rows || !rows.length){resolve(null);return}
+    var hasBs=!!includeBuySend, pad=32, hdrH=64, thH=50, lineH=30, vPad=18;
+    var cols=hasBs
+      ?[{label:"S.No",w:90,align:"center"},{label:colSiteLabel,w:210,align:"center"},{label:"Item Description",w:500,align:"left"},{label:"Unit",w:105,align:"center"},{label:"Quantity",w:130,align:"center"},{label:"Buy / Send",w:155,align:"center"}]
+      :[{label:"S.No",w:90,align:"center"},{label:colSiteLabel,w:220,align:"center"},{label:"Item Description",w:560,align:"left"},{label:"Unit",w:110,align:"center"},{label:"Quantity",w:140,align:"center"}];
+    var totalW=cols.reduce(function(s,c){return s+c.w},0);
+    var probe=document.createElement("canvas").getContext("2d");
+    probe.font="900 22px system-ui,-apple-system,'Segoe UI',sans-serif";
+    var prepared=rows.map(function(it){
+      var descLines=wrapCanvasText(probe, stripMm(it.item), cols[2].w-24);
+      var siteLines=wrapCanvasText(probe, String(it.site||""), cols[1].w-16);
+      var rowH=Math.max(52, Math.max(descLines.length, siteLines.length)*lineH + vPad);
+      return {sno:String(sn[it.id]||it.sno||""),siteLines:siteLines,descLines:descLines,uom:String(it.uom||""),qty:fq(it.qty),bs:buySendLabel(it),h:rowH};
+    });
+    var bodyH=prepared.reduce(function(s,r){return s+r.h},0);
+    var canvas=document.createElement("canvas");
+    var scale=pickScale(totalW+pad*2, pad*2+hdrH+thH+bodyH);
+    canvas.width=(totalW+pad*2)*scale; canvas.height=(pad*2+hdrH+thH+bodyH)*scale;
+    var ctx=canvas.getContext("2d");
+    ctx.scale(scale,scale); ctx.fillStyle="#ffffff"; ctx.fillRect(0,0,totalW+pad*2,pad*2+hdrH+thH+bodyH);
+    var x0=pad, y0=pad;
+    ctx.fillStyle="#1e3a5f"; ctx.fillRect(x0,y0,totalW,hdrH);
+    ctx.fillStyle="#ffffff"; ctx.font="900 22px system-ui,-apple-system,'Segoe UI',sans-serif";
+    ctx.textAlign="left"; ctx.textBaseline="middle"; ctx.fillText(String(titleText||""),x0+16,y0+hdrH/2);
+    ctx.textAlign="right"; ctx.fillText(String(dateText||""),x0+totalW-16,y0+hdrH/2);
+    var ty=y0+hdrH;
+    ctx.fillStyle="#dbe7f3"; ctx.fillRect(x0,ty,totalW,thH);
+    ctx.strokeStyle="#334155"; ctx.lineWidth=2; ctx.strokeRect(x0,ty,totalW,thH);
+    var cx=x0;
+    cols.forEach(function(c){
+      ctx.strokeRect(cx,ty,c.w,thH); ctx.fillStyle="#0f172a"; ctx.font="900 19px system-ui,-apple-system,'Segoe UI',sans-serif";
+      ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(c.label,cx+c.w/2,ty+thH/2); cx+=c.w;
+    });
+    var ry=ty+thH;
+    prepared.forEach(function(r,idx){
+      if(idx%2===1){ ctx.fillStyle="#f8fafc"; ctx.fillRect(x0,ry,totalW,r.h); }
+      ctx.strokeStyle="#475569"; ctx.lineWidth=1.5; ctx.strokeRect(x0,ry,totalW,r.h);
+      var values=[r.sno,r.siteLines,r.descLines,r.uom,r.qty]; if(hasBs) values.push(r.bs);
+      var dx=x0;
+      cols.forEach(function(c,ci){
+        ctx.strokeRect(dx,ry,c.w,r.h); ctx.fillStyle="#0f172a"; ctx.font="900 22px system-ui,-apple-system,'Segoe UI',sans-serif";
+        if(ci===1){
+          ctx.textAlign="center"; ctx.textBaseline="top";
+          var sTop=ry+(r.h - r.siteLines.length*lineH)/2;
+          r.siteLines.forEach(function(ln,li){ ctx.fillText(ln,dx+c.w/2,sTop+li*lineH); });
+        }else if(ci===2){
+          ctx.textAlign="left"; ctx.textBaseline="top";
+          var startTextY=ry+(r.h - r.descLines.length*lineH)/2;
+          r.descLines.forEach(function(ln,li){ ctx.fillText(ln,dx+12,startTextY+li*lineH); });
+        }else{
+          ctx.textAlign="center"; ctx.textBaseline="middle"; ctx.fillText(String(values[ci]||""),dx+c.w/2,ry+r.h/2);
+        }
+        dx+=c.w;
+      });
+      ry+=r.h;
+    });
+    resolve(canvas);
+  });
+}
+function canvasToPngBlob(canvas){ return new Promise(function(resolve){ canvas.toBlob(function(png){ resolve(png||null); },"image/png"); }); }
+function renderRowsAsPng(titleText, dateText, rows, sn, includeBuySend){
+  return renderRowsAsCanvas(titleText, dateText, rows, sn, includeBuySend).then(function(c){ return c?canvasToPngBlob(c):null; });
+}
+function buildPngFileName(titleText, dateText){
+  var safeName=String(titleText||"naveen-list").replace(/[^a-zA-Z0-9_-]+/g,"-").replace(/^-+|-+$/g,"")||"naveen-list";
+  var dPart=String(dateText||"").replace(/\//g,"-");
+  var t=new Date();
+  var tPart=String(t.getHours()).padStart(2,"0")+String(t.getMinutes()).padStart(2,"0")+String(t.getSeconds()).padStart(2,"0");
+  return safeName+(dPart?"-"+dPart:"")+"-"+tPart+".png";
+}
+function downloadBlob(blob, fileName){
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a"); a.href=url; a.download=fileName;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},4000);
+}
+async function saveRowsAsImage(titleText, dateText, rows, sn, includeBuySend){
+  if(!rows || !rows.length){toast("Image சேமிக்க பொருட்கள் இல்லை");return}
+  var blob=await renderRowsAsPng(titleText, dateText, rows, sn, includeBuySend);
+  if(!blob){toast("Image உருவாக்க முடியவில்லை");return}
+  var fileName=buildPngFileName(titleText, dateText);
+  downloadBlob(blob, fileName);
+  toast("Image சேமிக்கப்பட்டது: "+fileName);
+}
+function canvasToPdfBlob(canvas){
+  var jpgB64=canvas.toDataURL("image/jpeg",1).split(",")[1];
+  var bin=atob(jpgB64), img=new Uint8Array(bin.length);
+  for(var i=0;i<bin.length;i++) img[i]=bin.charCodeAt(i);
+  var W=+(canvas.width*0.75).toFixed(2), H=+(canvas.height*0.75).toFixed(2);
+  var enc=function(s){var a=new Uint8Array(s.length);for(var k=0;k<s.length;k++)a[k]=s.charCodeAt(k)&255;return a;};
+  var content="q "+W+" 0 0 "+H+" 0 0 cm /Im0 Do Q\n";
+  var objs=["<< /Type /Catalog /Pages 2 0 R >>","<< /Type /Pages /Kids [3 0 R] /Count 1 >>","<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+W+" "+H+"] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>"];
+  var chunks=[],offsets=[],pos=0, push=function(u){chunks.push(u);pos+=u.length;};
+  push(enc("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n"));
+  for(var n=1;n<=5;n++){
+    offsets[n]=pos; push(enc(n+" 0 obj\n"));
+    if(n===4){ push(enc("<< /Type /XObject /Subtype /Image /Width "+canvas.width+" /Height "+canvas.height+" /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length "+img.length+" >>\nstream\n")); push(img); push(enc("\nendstream\nendobj\n")); }
+    else if(n===5){ push(enc("<< /Length "+content.length+" >>\nstream\n"+content+"endstream\nendobj\n")); }
+    else{ push(enc(objs[n-1]+"\nendobj\n")); }
+  }
+  var xref=pos, x="xref\n0 6\n0000000000 65535 f \n";
+  for(n=1;n<=5;n++) x+=("0000000000"+offsets[n]).slice(-10)+" 00000 n \n";
+  x+="trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF\n"; push(enc(x));
+  return new Blob(chunks,{type:"application/pdf"});
+}
+function buildPdfFileName(titleText, dateText){ return buildPngFileName(titleText, dateText).replace(/\.png$/,".pdf"); }
+async function sendToWhatsApp(titleText, dateText, rows, sn, includeBuySend){
+  if(!rows || !rows.length){ toast("WhatsApp அனுப்ப பொருட்கள் இல்லை"); return; }
+  var canvas=await renderRowsAsCanvas(titleText, dateText, rows, sn, includeBuySend);
+  if(!canvas){ toast("PDF உருவாக்க முடியவில்லை"); return; }
+  var blob=canvasToPdfBlob(canvas);
+  var fileName=buildPdfFileName(titleText, dateText);
+  var pdfFile=new File([blob], fileName, {type:"application/pdf"});
+  if(canShareFiles([pdfFile])){
+    try{
+      await navigator.share({title:String(titleText||"NAVEEN LIST MANAGER"),files:[pdfFile]});
+      toast("PDF பகிரப்பட்டது"); return;
+    }catch(err){ if(err && err.name==="AbortError"){ toast("பகிர்வு ரத்து செய்யப்பட்டது"); return; } }
+  }
+  downloadBlob(blob, fileName);
+  toast("PDF சேமிக்கப்பட்டது: "+fileName);
+}
+
+/* ---------- Drill-down Vendor & Site Summary ---------- */
+function filterVendorByMode(items, mode){
+  if(mode==="BUY") return items.filter(function(x){return !!x.buy});
+  if(mode==="SEND") return items.filter(function(x){return !!x.send});
+  if(mode==="ATTN") return items.filter(function(x){return !x.buy && !x.send});
+  if(mode==="ALL") return items.slice().sort(function(a,b){
+    var va=String(a.vendor||""), vb=String(b.vendor||"");
+    if(va!==vb) return va<vb?-1:1;
+    return (a.ts||0)-(b.ts||0);
+  });
+  return [];
+}
+function subTableHtml(rows, sn, modeLabel, subKey, vendorName, modeCode, kind){
+  var isSite=kind==="site";
+  if(!rows.length) return '<div class="sub-empty">'+esc(modeLabel)+' பிரிவில் பொருட்கள் இல்லை.</div>';
+  var dText=vendorDateText(rows);
+  return '<div class="sub-box" data-subkey="'+esc(subKey)+'">'
+    +'<div class="po-meta"><span class="po-vname">'+esc(vendorName)+'</span>'
+    +'<span class="po-right"><span class="po-date">'+esc(dText)+'</span>'
+    +'<button type="button" class="wa-btn" data-wa-'+(isSite?'site':'sub')+'="1" '+(isSite?'data-site':'data-vendor')+'="'+esc(vendorName)+'" data-mode="'+esc(modeCode)+'">📲 WhatsApp</button>'
+    +(isSite?'':'<button type="button" class="p-btn" data-full-open="1" data-vendor="'+esc(vendorName)+'" data-mode="'+esc(modeCode)+'">முழுமையாக</button>')
+    +'<button type="button" class="p-btn" data-print-'+(isSite?'site':'sub')+'="1" '+(isSite?'data-site':'data-vendor')+'="'+esc(vendorName)+'" data-mode="'+esc(modeCode)+'">🖨️ Print</button></span></div>'
+    +'<div class="sub-tw"><div class="tzoom">'
+    +'<table class="sub-tbl"><thead><tr><th style="width:52px">S.No</th><th style="width:110px">'+(isSite?'Vendor':'Site Name')+'</th><th>Item Description</th><th style="width:68px">Unit</th><th style="width:82px">Quantity</th></tr></thead><tbody>'
+    +rows.map(function(x,idx){
+      var hdr="";
+      if(isSite && modeCode==="ALL" && (idx===0 || rows[idx-1].vendor!==x.vendor)){
+        var vc=rows.filter(function(y){return y.vendor===x.vendor}).length;
+        hdr='<tr class="vgrp"><td colspan="5">'+esc(x.vendor||"Vendor இல்லை")+' ('+vc+')</td></tr>';
+      }
+      return hdr+'<tr><td class="sn">'+esc(sn[x.id]||x.sno)+'</td><td>'+esc(isSite?(x.vendor||""):(x.site||""))+'</td><td class="dsc">'+esc(stripMm(x.item))+'</td><td>'+esc(x.uom||"")+'</td><td><b>'+fq(x.qty)+'</b></td></tr>';
+    }).join("")
+    +'</tbody></table></div></div></div>';
+}
+function siteLabel(n){return n||"Site இல்லை"}
+function modeLabelOf(m){return m==="ALL"?"All":m==="BUY"?"Buy":m==="SEND"?"Send":"Look"}
+function siteSummaryHtml(sn){
+  var m={};
+  S.items.filter(matchQ).forEach(function(it){ var k=it.site||""; (m[k]=m[k]||[]).push(it); });
+  var keys=Object.keys(m).sort();
+  if(!keys.length) return "";
+  var headerHtml='<div class="sum-h'+(siteState.open?' open':'')+'" data-site-act="toggle"><span>🏗️ Site details</span><span>'+(siteState.open?'▲':'▼')+'</span></div>';
+  if(!siteState.open) return '<section class="sum">'+headerHtml+'</section>';
+  var list=keys.map(function(k){
+    var items=m[k].slice().sort(function(a,b){return (a.ts||0)-(b.ts||0)});
+    var isSel=(siteState.site===k);
+    var buys=items.filter(function(x){return x.buy}).length;
+    var sends=items.filter(function(x){return x.send}).length;
+    var attns=items.filter(function(x){return !x.buy && !x.send}).length;
+    var inner="";
+    if(isSel){
+      var kEsc=esc(k);
+      var sm=function(mode,cls,label,count){ return '<span class="mode-grp"><button type="button" class="m-btn '+cls+(siteState.mode===mode?' on':'')+'" data-site-act="mode" data-site="'+kEsc+'" data-mode="'+mode+'">'+label+' ('+count+')</button></span>'; };
+      var modeButtons='<div class="mode-bar">'+sm("ALL","all","All",items.length)+sm("BUY","buy","Buy",buys)+sm("SEND","send","Send",sends)+sm("ATTN","attn","Look",attns)+'</div>';
+      var tablePart=siteState.mode?subTableHtml(filterVendorByMode(items, siteState.mode), sn, modeLabelOf(siteState.mode), "site|"+k+"|"+siteState.mode, k, siteState.mode, "site"):"";
+      inner=modeButtons+tablePart;
+    }
+    return '<div class="v-item"><button type="button" class="v-btn'+(isSel?' on':'')+'" data-site-act="site" data-site="'+esc(k)+'"><span>'+esc(siteLabel(k))+'</span><span class="v-meta">🛒 '+buys+' · 📤 '+sends+' · ⚠ '+attns+'</span></button>'+inner+'</div>';
+  }).join("");
+  return '<section class="sum">'+headerHtml+'<div class="sum-body">'+list+'</div></section>';
+}
+function summaryHtml(sn){ return vendorSummaryHtml(sn)+siteSummaryHtml(sn); }
+function vendorSummaryHtml(sn){
+  var groups=groupBy(S.items.filter(matchQ));
+  if(!groups.length) return "";
+  var headerHtml='<div class="sum-h'+(sumState.open?' open':'')+'" data-sum-act="toggle"><span>📑 Vendor details</span><span>'+(sumState.open?'▲':'▼')+'</span></div>';
+  if(!sumState.open) return '<section class="sum">'+headerHtml+'</section>';
+  var vendorListHtml=groups.map(function(g){
+    var isSel=(sumState.vendor===g.vendor);
+    var buys=g.items.filter(function(x){return x.buy}).length;
+    var sends=g.items.filter(function(x){return x.send}).length;
+    var attns=g.items.filter(function(x){return !x.buy && !x.send}).length;
+    var inner="";
+    if(isSel){
+      var mgV=esc(g.vendor);
+      var mg=function(mode,cls,label,count){ return '<span class="mode-grp"><button type="button" class="m-btn '+cls+(sumState.mode===mode?' on':'')+'" data-sum-act="mode" data-vendor="'+mgV+'" data-mode="'+mode+'">'+label+' ('+count+')</button></span>'; };
+      var modeButtons='<div class="mode-bar">'+mg("BUY","buy","Buy",buys)+mg("SEND","send","Send",sends)+mg("ATTN","attn","Look",attns)+'</div>';
+      var tablePart="";
+      if(sumState.mode){
+        var picked=filterVendorByMode(g.items, sumState.mode);
+        var mLabel=sumState.mode==="BUY"?"Buy":sumState.mode==="SEND"?"Send":"Look";
+        tablePart=subTableHtml(picked, sn, mLabel, g.vendor+"|"+sumState.mode, g.vendor, sumState.mode);
+      }
+      inner=modeButtons+tablePart;
+    }
+    return '<div class="v-item"><button type="button" class="v-btn'+(isSel?' on':'')+'" data-sum-act="vendor" data-vendor="'+esc(g.vendor)+'"><span>'+esc(g.vendor)+'</span><span class="v-meta">🛒 '+buys+' · 📤 '+sends+' · ⚠ '+attns+'</span></button>'+inner+'</div>';
+  }).join("");
+  var fullHtml="";
+  if(sumState.full){
+    var fv=sumState.full.vendor, fm=sumState.full.mode;
+    var fItems=filterVendorByMode(S.items.filter(function(x){return x.vendor===fv && matchQ(x)}), fm);
+    var fLabel=fm==="BUY"?"Buy":fm==="SEND"?"Send":"Look";
+    fullHtml='<div class="full-ov" data-full-root="1"><div class="full-top"><span class="po-vname">'+esc(fv)+' - '+esc(fLabel)+' ('+fItems.length+')</span><button type="button" class="fx" data-full-close="1">✕ மூடு</button></div>'+subTableHtml(fItems, sn, fLabel, fv+"|"+fm+"|full", fv, fm)+'</div>';
+  }
+  return '<section class="sum">'+headerHtml+'<div class="sum-body">'+vendorListHtml+'</div></section>'+fullHtml;
+}
+
+/* ---------- Main List Rendering ---------- */
+function rowHtml(it,sn){
+  var cls=(it.buy?" buy":"")+(it.send?" send":"");
+  var sendLocked=!it.buy;
+  var dispItem=stripMm(it.item);
+  return '<tr class="'+cls.trim()+'" data-key="r:'+esc(it.id)+'">'
+    +'<td class="sn">'+sn[it.id]+'</td>'
+    +'<td><input type="text" data-f="site" data-id="'+esc(it.id)+'" value="'+esc(it.site)+'" /></td>'
+    +'<td class="dsc"><textarea data-f="item" data-id="'+esc(it.id)+'" rows="2">'+esc(dispItem)+'</textarea></td>'
+    +'<td><input type="text" data-f="uom" data-id="'+esc(it.id)+'" value="'+esc(it.uom)+'" /></td>'
+    +'<td><input type="number" step="any" class="qin" data-f="qty" data-id="'+esc(it.id)+'" value="'+esc(fq(it.qty))+'" /></td>'
+    +'<td><div class="mk-wrap">'
+    +'<button type="button" class="mk'+(it.buy?" on-buy":"")+'" data-act="mark" data-m="BUY" data-id="'+esc(it.id)+'" title="Buy">🛒</button>'
+    +'<button type="button" class="mk'+(it.send?" on-send":"")+(sendLocked?" locked":"")+'" data-act="mark" data-m="SEND" data-id="'+esc(it.id)+'" title="Send (Buy தேவை)">📤</button>'
+    +'<button type="button" class="mk'+(it.rem?" on-rem":"")+'" data-act="mark" data-m="REM" data-id="'+esc(it.id)+'" title="Reminder">❤️</button>'
+    +'<button type="button" class="del" data-act="del" data-id="'+esc(it.id)+'" title="நீக்கு">🗑</button>'
+    +'</div></td>'
+    +'</tr>';
+}
+function poHtml(v,arr,sn){
+  var dText=vendorDateText(arr);
+  var isOpen=filter.q?true:((filter.view==="ALL")?!!vendorOpen[v]:!vendorClosed[v]);
+  return '<section class="po'+(isOpen?' open':'')+'" data-key="p:'+esc(v)+'" data-vendor="'+esc(v)+'">'
+    +'<div class="po-meta" data-toggle-po="1" data-vendor="'+esc(v)+'">'
+    +'<span class="po-vname"><span class="po-arrow">'+(isOpen?'▼':'▶')+'</span> '+(isNewV(v)?'<input type="text" class="vname-in" data-vrename="1" data-vendor="'+esc(v)+'" value="'+esc(v)+'" />':esc(v))+' ('+arr.length+')</span>'
+    +'<span class="po-right"><span class="po-date">'+esc(dText)+'</span>'
+    +'<button type="button" class="wa-btn" data-wa-po="1" data-vendor="'+esc(v)+'">📲 WhatsApp</button>'
+    +'<button type="button" class="p-btn" data-print-po="1" data-vendor="'+esc(v)+'">🖨️ Print</button>'
+    +'<button type="button" class="v-del-btn" data-del-po="1" data-vendor="'+esc(v)+'">🗑 Delete</button></span></div>'
+    +'<div class="po-body">'
+    +'<div class="tw"><div class="tzoom">'
+    +'<table><colgroup><col style="width:48px"><col style="width:120px"><col style="width:200px"><col style="width:56px"><col style="width:70px"><col style="width:90px"></colgroup>'
+    +'<thead><tr><th>S.No</th><th>Site Name</th><th>Item Description</th><th>Unit</th><th>Quantity</th><th>Buy / Send</th></tr></thead>'
+    +'<tbody>'+arr.map(function(it){return rowHtml(it,sn)}).join("")+'</tbody>'
+    +'</table></div></div>'
+    +'<div class="po-foot"><button type="button" class="add-btn" data-add-po="1" data-vendor="'+esc(v)+'">ADD</button></div>'
+    +'</div></section>';
+}
+
+function captureScroll(){
+  var twMap={};
+  document.querySelectorAll(".po").forEach(function(sec){
+    var v=sec.getAttribute("data-vendor")||"", tw=sec.querySelector(".tw");
+    if(tw) twMap[v]=tw.scrollLeft;
+  });
+  var subTwMap={};
+  document.querySelectorAll(".sub-box").forEach(function(box){
+    var k=box.getAttribute("data-subkey")||"", tw=box.querySelector(".sub-tw");
+    if(tw) subTwMap[k]=tw.scrollLeft;
+  });
+  return {x:window.pageXOffset||document.documentElement.scrollLeft||0,y:window.pageYOffset||document.documentElement.scrollTop||0,twMap:twMap,subTwMap:subTwMap};
+}
+function restoreScroll(snap){
+  if(!snap) return;
+  document.querySelectorAll(".po").forEach(function(sec){
+    var v=sec.getAttribute("data-vendor")||"", tw=sec.querySelector(".tw");
+    if(tw && snap.twMap && snap.twMap[v]!==undefined) tw.scrollLeft=snap.twMap[v];
+  });
+  document.querySelectorAll(".sub-box").forEach(function(box){
+    var k=box.getAttribute("data-subkey")||"", tw=box.querySelector(".sub-tw");
+    if(tw && snap.subTwMap && snap.subTwMap[k]!==undefined) tw.scrollLeft=snap.subTwMap[k];
+  });
+  var maxY=Math.max(0,(document.documentElement.scrollHeight||document.body.scrollHeight||0)-window.innerHeight);
+  var ty=Math.min(Math.max(0,snap.y),maxY);
+  window.scrollTo(snap.x,ty);
+  requestAnimationFrame(function(){
+    var mY=Math.max(0,(document.documentElement.scrollHeight||document.body.scrollHeight||0)-window.innerHeight);
+    window.scrollTo(snap.x,Math.min(Math.max(0,snap.y),mY));
+  });
+}
+function findKey(key){
+  var nodes=document.querySelectorAll("[data-key]");
+  for(var i=0;i<nodes.length;i++){ if(nodes[i].getAttribute("data-key")===key) return nodes[i]; }
+  return null;
+}
+function render(){
+  var snap=captureScroll();
+  var sn=serialMap();
+  var searching=!!(filter.q && filter.q.trim());
+  $("summary").style.display=searching?"none":"";
+  $("quickFilterBar").style.display=searching?"none":"";
+  $("list").style.display=(!searching&&(sumState.open||siteState.open))?"none":"";
+  $("summary").innerHTML=summaryHtml(sn);
+  $("quickFilterBar").innerHTML=quickFilterHtml();
+  var groups=sortNewFirst(groupBy(visible()));
+  if(!groups.length){
+    $("list").innerHTML=topAddHtml()+'<p class="muted" style="text-align:center;padding:16px">'+(S.items.length?"தேர்ந்தெடுத்த பிரிவில் பொருட்கள் இல்லை":"CSV உரையை ஒட்டிப் பிரிக்கவும்")+'</p>';
+  }else{
+    $("list").innerHTML=groups.map(function(g){return poHtml(g.vendor,g.items,sn)}).join("")+topAddHtml();
+  }
+  syncAllTableSizes();
+  restoreScroll(snap);
+}
+function renderKeep(key){
+  var snap=captureScroll(), before=null, el=key?findKey(key):null;
+  if(el) before=el.getBoundingClientRect().top;
+  render();
+  var targetY=snap.y;
+  if(before!==null){ var after=findKey(key); if(after) targetY=Math.max(0,snap.y+(after.getBoundingClientRect().top-before)); }
+  window.scrollTo(snap.x,targetY);
+  requestAnimationFrame(function(){ window.scrollTo(snap.x,targetY); });
+}
+function replaceVendorSection(v){
+  var sec=findKey("p:"+v);
+  var groups=groupBy(visible()).filter(function(g){return g.vendor===v});
+  if(!sec || !groups.length){ renderKeep("p:"+v); return; }
+  var snap=captureScroll(), before=sec.getBoundingClientRect().top, sn=serialMap();
+  var tmp=document.createElement("div"); tmp.innerHTML=poHtml(v,groups[0].items,sn);
+  var newSec=tmp.firstChild;
+  sec.parentNode.replaceChild(newSec,sec);
+  applyTableScale(newSec,Math.min(ZMAX,vendorZoom[v]||1));
+  var newTw=newSec.querySelector(".tw");
+  if(newTw && snap.twMap[v]!==undefined) newTw.scrollLeft=snap.twMap[v];
+  $("summary").innerHTML=summaryHtml(sn);
+  $("quickFilterBar").innerHTML=quickFilterHtml();
+  syncAllTableSizes(); restoreScroll(snap);
+  var after=findKey("p:"+v);
+  var targetY=Math.max(0,snap.y+(after?(after.getBoundingClientRect().top-before):0));
+  window.scrollTo(snap.x,targetY);
+  requestAnimationFrame(function(){ window.scrollTo(snap.x,targetY); });
+}
+function isListFieldFocused(){ var a=document.activeElement; return !!(a && a.matches && a.matches("#list [data-f]")); }
+function scheduleRefresh(){
+  clearTimeout(edit.timer);
+  edit.timer=setTimeout(function(){ if(isListFieldFocused()){ scheduleRefresh(); return; } renderKeep(edit.key); },REFRESH_MS);
+}
+
+/* ---------- Events ---------- */
+function bind(){
+  if($("btnPickPhotoBottom")) $("btnPickPhotoBottom").addEventListener("click",openPhotoPicker);
+  $("photoInput").addEventListener("change",function(e){
+    addPhotos(e.target.files);
+  });
+  $("photoList").addEventListener("click",function(e){
+    var zImg=e.target.closest("[data-photo-zoom]");
+    if(zImg){
+      $("lbImg").src=zImg.src;
+      $("lightbox").classList.add("show");
+      return;
+    }
+    var dBtn=e.target.closest("[data-photo-del]");
+    if(dBtn){
+      var pid=dBtn.getAttribute("data-photo-del");
+      S.images=S.images.filter(function(x){return x.id!==pid});
+      save();
+      renderPhotos();
+      toast("போட்டோ நீக்கப்பட்டது");
+    }
+  });
+  $("lbExit").addEventListener("click",function(e){
+    e.stopPropagation();
+    $("lightbox").classList.remove("show");
+    $("lbImg").src="";
+  });
+  $("btnCopyPrompt").addEventListener("click",function(){
+    copyPromptNow(($("listPromptBox").value||"").trim());
+    toast("Prompt Copy செய்யப்பட்டது");
+  });
+  if($("btnShareMediaAndPromptBottom")) $("btnShareMediaAndPromptBottom").addEventListener("click",shareMediaAndPrompt);
+
+  $("btnCsvPaste").addEventListener("click",function(){
+    var txt=$("csvPaste").value;
+    if(!txt.trim()){toast("CSV உரையை ஒட்டவும்");return}
+    if(importCsvText(txt)) $("csvPaste").value="";
+  });
+  $("btnCsvPasteClear").addEventListener("click",function(){$("csvPaste").value=""});
+
+  if($("searchInput")){
+    var onSearchChange=function(e){
+      var prevQ=filter.q;
+      pinned={};
+      filter.q=String(e.target.value||"").toUpperCase();
+      syncSearchState(prevQ,filter.q.trim());
+      render();
+    };
+    $("searchInput").addEventListener("input",onSearchChange);
+    $("searchInput").addEventListener("search",onSearchChange);
+  }
+  if($("btnSearchClear")){
+    $("btnSearchClear").addEventListener("click",function(){
+      if($("searchInput")) $("searchInput").value="";
+      if(!filter.q) return;
+      var prevQ=filter.q;
+      filter.q="";
+      syncSearchState(prevQ,filter.q);
+      render();
+    });
+  }
+
+  $("quickFilterBar").addEventListener("click",function(e){
+    var qBtn=e.target.closest("[data-qf]");
+    if(!qBtn) return;
+    var nextView=qBtn.getAttribute("data-qf")||"ALL";
+    if(filter.view===nextView){ if(nextView==="ALL"){vendorOpen={};}else{vendorClosed={};} render(); return; }
+    if(nextView==="ALL"){vendorOpen={};}else{vendorClosed={};}
+    pinned={};
+    filter.view=nextView;
+    render();
+  });
+
+  $("summary").addEventListener("click",function(e){
+    var fOpen=e.target.closest("[data-full-open]");
+    if(fOpen){
+      sumState.full={vendor:fOpen.getAttribute("data-vendor")||"", mode:fOpen.getAttribute("data-mode")||""};
+      var sSnap=captureScroll();
+      $("summary").innerHTML=summaryHtml(serialMap());
+      syncAllTableSizes();
+      restoreScroll(sSnap);
+      return;
+    }
+    if(e.target.closest("[data-full-close]")){
+      sumState.full=null;
+      var cSnap=captureScroll();
+      $("summary").innerHTML=summaryHtml(serialMap());
+      syncAllTableSizes();
+      restoreScroll(cSnap);
+      return;
+    }
+
+    var waSubBtn=e.target.closest("[data-wa-sub]");
+    if(waSubBtn){
+      var wv=waSubBtn.getAttribute("data-vendor")||"";
+      var wm=waSubBtn.getAttribute("data-mode")||"";
+      var wItems=S.items.filter(function(x){return x.vendor===wv && matchQ(x)});
+      var wFiltered=filterVendorByMode(wItems,wm);
+      var wmLabel=wm==="BUY"?"Buy":wm==="SEND"?"Send":"Look";
+      deferHeavy("wasub:"+wv+wm,function(){return sendToWhatsApp(wv+" - "+wmLabel, vendorDateText(wFiltered), wFiltered, serialMap(), false);});
+      return;
+    }
+
+    var pBtn=e.target.closest("[data-print-sub]");
+    if(pBtn){
+      var pv=pBtn.getAttribute("data-vendor")||"";
+      var pm=pBtn.getAttribute("data-mode")||"";
+      var vItems=S.items.filter(function(x){return x.vendor===pv && matchQ(x)});
+      var filtered=filterVendorByMode(vItems,pm);
+      var mLabel=pm==="BUY"?"Buy":pm==="SEND"?"Send":"Look";
+      deferHeavy("prsub:"+pv+pm,function(){return saveRowsAsImage(pv+" - "+mLabel, vendorDateText(filtered), filtered, serialMap(), false);});
+      return;
+    }
+
+    var wsBtn=e.target.closest("[data-wa-site]");
+    if(wsBtn){
+      var wsn=wsBtn.getAttribute("data-site")||"";
+      var wsm=wsBtn.getAttribute("data-mode")||"";
+      var wsAll=S.items.filter(function(x){return (x.site||"")===wsn && matchQ(x)});
+      var wsRows=filterVendorByMode(wsAll,wsm);
+      deferHeavy("wasite:"+wsn+wsm,function(){var vr=wsRows.map(function(x){return Object.assign({},x,{site:x.vendor||""})});colSiteLabel="Vendor";var wp=sendToWhatsApp(siteLabel(wsn)+" - "+modeLabelOf(wsm), vendorDateText(vr), vr, serialMap(), false);colSiteLabel="Site Name";return wp;});
+      return;
+    }
+
+    var psBtn=e.target.closest("[data-print-site]");
+    if(psBtn){
+      var psn=psBtn.getAttribute("data-site")||"";
+      var psm=psBtn.getAttribute("data-mode")||"";
+      var psAll=S.items.filter(function(x){return (x.site||"")===psn && matchQ(x)});
+      var psRows=filterVendorByMode(psAll,psm);
+      deferHeavy("prsite:"+psn+psm,function(){var vp=psRows.map(function(x){return Object.assign({},x,{site:x.vendor||""})});colSiteLabel="Vendor";var pp=saveRowsAsImage(siteLabel(psn)+" - "+modeLabelOf(psm), vendorDateText(vp), vp, serialMap(), false);colSiteLabel="Site Name";return pp;});
+      return;
+    }
+
+    var sActEl=e.target.closest("[data-site-act]");
+    if(sActEl){
+      var sAct=sActEl.getAttribute("data-site-act");
+      var sKey=sActEl.getAttribute("data-site")||"";
+      var ssSnap=captureScroll();
+      if(sAct==="toggle"){
+        siteState.open=!siteState.open;
+        if(!siteState.open){siteState.site=null;siteState.mode="";}
+      }else if(sAct==="site"){
+        siteState.site=(siteState.site===sKey)?null:sKey;
+        siteState.mode="";
+      }else if(sAct==="mode"){
+        var smd=sActEl.getAttribute("data-mode")||"";
+        siteState.mode=(siteState.mode===smd)?"":smd;
+      }
+      $("summary").innerHTML=summaryHtml(serialMap());
+      syncDetailVisibility();
+      syncAllTableSizes();
+      restoreScroll(ssSnap);
+      return;
+    }
+
+    var actEl=e.target.closest("[data-sum-act]");
+    if(!actEl) return;
+    var act=actEl.getAttribute("data-sum-act");
+    var snap=captureScroll();
+    if(act==="toggle"){
+      sumState.open=!sumState.open;
+      if(!sumState.open){ sumState.vendor=""; sumState.mode=""; sumState.full=null; }
+    }else if(act==="vendor"){
+      var v=actEl.getAttribute("data-vendor")||"";
+      if(sumState.vendor===v){
+        sumState.vendor="";
+        sumState.mode="";
+      }else{
+        sumState.vendor=v;
+        sumState.mode="";
+      }
+    }else if(act==="mode"){
+      var m=actEl.getAttribute("data-mode")||"";
+      sumState.mode=(sumState.mode===m)?"":m;
+    }
+    $("summary").innerHTML=summaryHtml(serialMap());
+    syncDetailVisibility();
+    syncAllTableSizes();
+    restoreScroll(snap);
+  });
+
+  $("list").addEventListener("focusin",function(e){
+    var inp=e.target.closest("[data-f]");if(!inp) return;
+    edit.key="r:"+inp.dataset.id;
+  });
+  var gpsLiveInputTimer=null;
+  $("list").addEventListener("input",function(e){
+    var inp=e.target.closest("[data-f]");if(!inp) return;
+    var it=S.items.filter(function(x){return x.id===inp.dataset.id})[0];if(!it) return;
+    var f=inp.dataset.f;
+    if(f==="qty") it.qty=inp.value===""?"":(parseFloat(inp.value)||0);
+    else if(f==="uom") it.uom=normUom(inp.value);
+    else if(f==="site") it.site=up(inp.value);
+    else if(f==="item") it.item=up(stripMm(inp.value));
+    save();
+    clearTimeout(gpsLiveInputTimer);
+    gpsLiveInputTimer=setTimeout(function(){ syncListToGps(true); },350);
+  });
+  $("list").addEventListener("change",function(e){
+    var ren=e.target.closest("[data-vrename]");
+    if(ren){ renameVendor(ren.getAttribute("data-vendor")||"", ren.value); return; }
+    var inp=e.target.closest("[data-f]");if(!inp) return;
+    var it=S.items.filter(function(x){return x.id===inp.dataset.id})[0];if(!it) return;
+    var f=inp.dataset.f;
+    if(f==="qty") it.qty=inp.value===""?"":(parseFloat(inp.value)||0);
+    else if(f==="uom") it.uom=normUom(inp.value);
+    else if(f==="site") it.site=up(inp.value);
+    else if(f==="item") it.item=up(stripMm(inp.value));
+    save();
+    syncListToGps(true);
+    if(sumState.open){
+      $("summary").innerHTML=summaryHtml(serialMap());
+      syncAllTableSizes();
+    }
+    $("quickFilterBar").innerHTML=quickFilterHtml();
+    edit.key="r:"+it.id;
+    scheduleRefresh();
+  });
+
+  $("list").addEventListener("click",function(e){
+    var addNew=e.target.closest("[data-add-new]");
+    if(addNew){
+      var nmv=newVendorName();
+      S.newVendors=[nmv].concat((S.newVendors||[]).filter(function(x){return x!==nmv}));
+      addVendorRow(nmv);
+      return;
+    }
+    var addBtn=e.target.closest("[data-add-po]");
+    if(addBtn){
+      clearTimeout(edit.timer);
+      addVendorRow(addBtn.getAttribute("data-vendor")||"");
+      return;
+    }
+
+    var delPoBtn=e.target.closest("[data-del-po]");
+    if(delPoBtn){
+      clearTimeout(edit.timer);
+      deleteVendorSection(delPoBtn.getAttribute("data-vendor")||"");
+      return;
+    }
+
+    var waPoBtn=e.target.closest("[data-wa-po]");
+    if(waPoBtn){
+      var wv=waPoBtn.getAttribute("data-vendor")||"";
+      var wGrp=groupBy(visible()).filter(function(g){return g.vendor===wv})[0];
+      var wRows=wGrp?wGrp.items:[];
+      var wNum=numberRows(wRows); deferHeavy("wa:"+wv,function(){return sendToWhatsApp(wv, vendorDateText(wNum.rows), wNum.rows, wNum.sn, true);});
+      return;
+    }
+
+    var pBtn=e.target.closest("[data-print-po]");
+    if(pBtn){
+      var v=pBtn.getAttribute("data-vendor")||"";
+      var grp=groupBy(visible()).filter(function(g){return g.vendor===v})[0];
+      var rows=grp?grp.items:[];
+      var pNum=numberRows(rows); deferHeavy("print:"+v,function(){return saveRowsAsImage(v, vendorDateText(pNum.rows), pNum.rows, pNum.sn, true);});
+      return;
+    }
+
+    var toggleEl=e.target.closest("[data-toggle-po]");
+    if(toggleEl && e.target.closest("input")) toggleEl=null;
+    if(toggleEl){
+      var tv=toggleEl.getAttribute("data-vendor")||"";
+      if(!tv) return;
+      if(filter.view==="ALL"){vendorOpen[tv]=!vendorOpen[tv];}else{vendorClosed[tv]=!vendorClosed[tv];}
+      replaceVendorSection(tv);
+      return;
+    }
+
+    var b=e.target.closest("[data-act]");if(!b) return;
+    var act=b.dataset.act,id=b.dataset.id;
+    clearTimeout(edit.timer);
+    if(act==="mark"){
+      var it=S.items.filter(function(x){return x.id===id})[0];
+      if(!it) return;
+      if(b.dataset.m==="REM"){
+        it.rem=!it.rem;
+      }else if(b.dataset.m==="BUY"){
+        it.buy=!it.buy;
+        if(!it.buy) it.send=false;
+        syncListToGps(true);
+        toast(it.buy?"Buy: GPS கடையில் இருந்து நீக்கப்பட்டது":"GPS கடையில் மீண்டும் சேர்க்கப்பட்டது");
+      }else{
+        if(!it.buy){
+          toast("முதலில் Buy தேர்ந்தெடுக்கவும்");
+          return;
+        }
+        it.send=!it.send;
+      }
+      save();
+      pinned[it.id]=true;
+      if(viewOk(it)&&matchQ(it)){
+        replaceVendorSection(it.vendor);
+      }else{
+        renderKeep("p:"+it.vendor);
+      }
+    }else if(act==="del"){
+      var d=S.items.filter(function(x){return x.id===id})[0];
+      if(d){
+        askUserConfirm("இந்தப் பொருளை நீக்கவா?\n\n"+d.item, function(){
+          S.items=S.items.filter(function(x){return x.id!==d.id});
+          save();
+          syncListToGps(false);
+          renderKeep("p:"+d.vendor);
+        });
+      }
+    }
+  });
+
+  $("btnBackup").addEventListener("click",backupData);
+  $("btnRestore").addEventListener("click",function(){ $("fileRestore").click(); });
+  $("fileRestore").addEventListener("change",function(e){ var f=e.target.files&&e.target.files[0]; e.target.value=""; if(f) restoreData(f); });
+
+  bindPinchZoom();
+}
+
+window.NaveenListData = {
+  getItems: function(){ return S.items.slice(); }
+};
+
+function init(){
+  load();
+  bind();
+  renderPhotos();
+  render();
+  syncListToGps(true);
+}
+if(document.readyState==="loading"){
+  document.addEventListener("DOMContentLoaded",init);
+}else{
+  init();
+}
+})();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    const swCode = `
+      const CACHE_NAME = 'naveen-list-v1';
+      self.addEventListener('install', (e) => { self.skipWaiting(); });
+      self.addEventListener('activate', (e) => { e.waitUntil(clients.claim()); });
+      self.addEventListener('fetch', (e) => {
+        e.respondWith(
+          fetch(e.request).catch(() => caches.match(e.request))
+        );
+      });
+    `;
+    const blob = new Blob([swCode], { type: 'application/javascript' });
+    const swUrl = URL.createObjectURL(blob);
+    navigator.serviceWorker.register(swUrl).catch(function(){});
+  });
+}
+</script>
+
+<!-- =========================================================================
+     BIT COUNTER OVERLAY
+     ========================================================================= -->
+<style>
+#carbonOv{display:none;position:fixed;inset:0;z-index:300;background:#f1f5f9;flex-direction:column;color:#0f172a}
+#carbonOv *{box-sizing:border-box}
+#carbonOv .cb-top-bar{position:relative;display:flex;justify-content:flex-end;align-items:center;padding:8px 12px;min-height:46px;background:#1b5e20;color:#fff;font-weight:800;flex-shrink:0}
+#carbonOv .cb-top-title{position:absolute;left:0;right:0;text-align:center;pointer-events:none;font-size:15px}
+#carbonOv .cb-close-btn{background:#fff;color:#1b5e20;border:0;border-radius:8px;padding:6px 14px;font-weight:800;font-size:13px;cursor:pointer}
+#carbonOv .cb-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px 10px 44px}
+#carbonOv .cb-header{max-width:440px;margin:0 auto 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fff;padding:8px 10px;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,0.06);border:1px solid #e2e8f0}
+#carbonOv .cb-meta-inputs{display:grid;grid-template-columns:1fr 1fr;gap:6px;flex:1;min-width:0}
+#carbonOv .cb-meta-field{display:flex;flex-direction:column;gap:2px;min-width:0}
+#carbonOv .cb-meta-field label{font-size:11px;font-weight:700;color:#475569;padding-left:2px}
+#carbonOv .cb-meta-field input{width:100%;border:1.5px solid #cbd5e1;border-radius:6px;padding:5px 6px;font-size:12.5px;font-weight:700;color:#0f172a;background:#f8fafc;outline:none}
+#carbonOv .cb-meta-field input:focus{border-color:#2563eb;background:#fff}
+#carbonOv .cb-top-actions{display:flex;gap:5px;align-self:flex-end;flex-shrink:0}
+#carbonOv .cb-undo-btn{background:#475569;color:#fff;border:0;padding:8px 9px;border-radius:6px;font-weight:700;font-size:12px;cursor:pointer}
+#carbonOv .cb-undo-btn:disabled{opacity:0.4;cursor:not-allowed}
+#carbonOv .cb-reset-btn{background:#ef4444;color:#fff;border:0;padding:8px 9px;border-radius:6px;font-weight:700;font-size:12px;cursor:pointer}
+#carbonOv .cb-rows-container{max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:6px}
+#carbonOv .cb-series-row{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#carbonOv .cb-box-card{background:#fff;border:1.5px solid #cbd5e1;border-radius:10px;padding:6px 5px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;min-height:94px;box-shadow:0 1px 2px rgba(0,0,0,0.04);transition:border-color 0.15s ease,background-color 0.15s ease}
+#carbonOv .cb-box-card.active{border-color:#2563eb;background:#eff6ff}
+#carbonOv .cb-code-label{font-size:13px;font-weight:800;color:#1e293b;background:#f8fafc;border:1px solid #e2e8f0;padding:2px 4px;border-radius:5px;width:100%;text-align:center}
+#carbonOv .cb-box-card.active .cb-code-label{background:#dbeafe;border-color:#93c5fd;color:#1e3a8a}
+#carbonOv .cb-count-value{font-size:22px;font-weight:900;color:#0f172a;margin:3px 0;line-height:1.1}
+#carbonOv .cb-controls{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:100%}
+#carbonOv .cb-btn{border:0;border-radius:6px;font-size:18px;font-weight:800;padding:5px 0;cursor:pointer;color:#fff;user-select:none;line-height:1.15;touch-action:manipulation}
+#carbonOv .cb-btn:active{transform:scale(0.95)}
+#carbonOv .cb-btn-minus{background:#f97316}
+#carbonOv .cb-btn-plus{background:#16a34a}
+#carbonOv .cb-summary-panel{max-width:440px;margin:10px auto 0;background:#fff;border:1.5px solid #cbd5e1;border-radius:10px;padding:10px 12px;box-shadow:0 1px 3px rgba(0,0,0,0.05)}
+#carbonOv .cb-summary-header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+#carbonOv .cb-summary-title{font-size:14px;font-weight:800;color:#334155}
+#carbonOv .cb-share-btn{background:#0d9488;color:#fff;border:0;border-radius:7px;padding:7px 12px;font-size:12.5px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+#carbonOv .cb-share-btn:active{transform:scale(0.96)}
+#carbonOv .cb-carbon-list{display:flex;flex-direction:column;gap:4px;font-size:13.5px;font-weight:700;color:#0f172a;min-height:22px}
+#carbonOv .cb-empty-msg{color:#64748b;font-size:12.5px;font-weight:500}
+#carbonOv .cb-total-bit-box{margin-top:8px;padding-top:8px;border-top:1.5px dashed #cbd5e1;display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:800;color:#1e3a8a}
+#carbonOv .cb-toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:8px 16px;border-radius:999px;font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity 0.2s ease;z-index:400;white-space:nowrap}
+#carbonOv .cb-toast.show{opacity:1}
+</style>
+
+<div id="carbonOv">
+  <div class="cb-top-bar">
+    <span class="cb-top-title">🔢 Bit counter</span>
+    <button type="button" id="btnCarbonClose" class="cb-close-btn">Close</button>
+  </div>
+
+  <div class="cb-scroll">
+    <div class="cb-header">
+      <div class="cb-meta-inputs">
+        <div class="cb-meta-field">
+          <label for="cbDateInput">Date</label>
+          <input id="cbDateInput" type="date" />
+        </div>
+        <div class="cb-meta-field">
+          <label for="cbPlaceInput">Place</label>
+          <input id="cbPlaceInput" type="text" placeholder="Place" />
+        </div>
+      </div>
+      <div class="cb-top-actions">
+        <button class="cb-undo-btn" id="cbUndoBtn" type="button" disabled>Undo</button>
+        <button class="cb-reset-btn" id="cbResetAllBtn" type="button">Reset</button>
+      </div>
+    </div>
+
+    <main class="cb-rows-container" id="cbRowsContainer"></main>
+
+    <section class="cb-summary-panel" aria-live="polite">
+      <div class="cb-summary-header">
+        <div class="cb-summary-title">Carbon விவரம்</div>
+        <button class="cb-share-btn" id="cbShareBtn" type="button">📤 Share Image</button>
+      </div>
+      <div class="cb-carbon-list" id="cbCarbonList">
+        <div class="cb-empty-msg">எண்ணிக்கை சேர்க்கப்படவில்லை</div>
+      </div>
+      <div class="cb-total-bit-box">
+        <span>Total bit</span>
+        <span id="cbTotalBitValue">0nos</span>
+      </div>
+    </section>
+  </div>
+
+  <div class="cb-toast" id="cbToastMsg">HD படம் தயாராகிறது...</div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const ITEMS = [
+    { code: "58-1", label: "58-1 Carbon" },
+    { code: "58-2", label: "58-2 Carbon" },
+    { code: "58-F", label: "58-full carbon" },
+    { code: "59-1", label: "59-1 Carbon" },
+    { code: "59-2", label: "59-2 Carbon" },
+    { code: "59-F", label: "59-full carbon" },
+    { code: "60-1", label: "60-1 Carbon" },
+    { code: "60-2", label: "60-2 Carbon" },
+    { code: "60-F", label: "60-full carbon" },
+    { code: "61-1", label: "61-1 Carbon" },
+    { code: "61-2", label: "61-2 Carbon" },
+    { code: "61-F", label: "61-full carbon" },
+    { code: "62-1", label: "62-1 Carbon" },
+    { code: "62-2", label: "62-2 Carbon" },
+    { code: "62-F", label: "62-full carbon" },
+    { code: "63-1", label: "63-1 Carbon" },
+    { code: "63-2", label: "63-2 Carbon" },
+    { code: "63-F", label: "63-full carbon" }
+  ];
+
+  const ROWS = [
+    ["58-1", "58-2", "58-F"],
+    ["59-1", "59-2", "59-F"],
+    ["60-1", "60-2", "60-F"],
+    ["61-1", "61-2", "61-F"],
+    ["62-1", "62-2", "62-F"],
+    ["63-1", "63-2", "63-F"]
+  ];
+
+  const ALL_CODES = ITEMS.map((item) => item.code);
+  const STORAGE_KEY = "naveen_carbon_counter_v2";
+  const MAX_UNDO_STEPS = 50;
+
+  const rowsContainer = document.getElementById("cbRowsContainer");
+  const carbonList = document.getElementById("cbCarbonList");
+  const totalBitValue = document.getElementById("cbTotalBitValue");
+  const dateInput = document.getElementById("cbDateInput");
+  const placeInput = document.getElementById("cbPlaceInput");
+  const undoBtn = document.getElementById("cbUndoBtn");
+  const resetAllBtn = document.getElementById("cbResetAllBtn");
+  const shareBtn = document.getElementById("cbShareBtn");
+  const toastMsg = document.getElementById("cbToastMsg");
+
+  const cardRefs = {};
+  const valueRefs = {};
+  const undoStack = [];
+  let totalCount = 0;
+  let isSharing = false;
+  let state = null;
+
+  function getTodayISO() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function formatDisplayDate(isoDate) {
+    if (!isoDate) return "";
+    const parts = isoDate.split("-");
+    return parts.length === 3 ? `${parts[2]}-${parts[1]}-${parts[0]}` : isoDate;
+  }
+
+  function loadState() {
+    const defaults = { date: getTodayISO(), place: "", counts: {} };
+    ALL_CODES.forEach((code) => (defaults.counts[code] = 0));
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+      if (typeof saved.date === "string" && saved.date) defaults.date = saved.date;
+      if (typeof saved.place === "string") defaults.place = saved.place;
+      if (saved.counts && typeof saved.counts === "object") {
+        ALL_CODES.forEach((code) => {
+          if (typeof saved.counts[code] === "number" && saved.counts[code] >= 0) {
+            defaults.counts[code] = saved.counts[code];
+          }
+        });
+      }
+    } catch (e) {}
+    return defaults;
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  function syncUndoButton() {
+    undoBtn.disabled = undoStack.length === 0;
+  }
+
+  function pushUndoSnapshot() {
+    undoStack.push({ counts: { ...state.counts }, totalCount: totalCount });
+    if (undoStack.length > MAX_UNDO_STEPS) undoStack.shift();
+    syncUndoButton();
+  }
+
+  function applyCountsMap(nextCounts, nextTotal) {
+    ALL_CODES.forEach((code) => {
+      const val = nextCounts[code] || 0;
+      state.counts[code] = val;
+      if (valueRefs[code]) valueRefs[code].textContent = val;
+      if (cardRefs[code]) cardRefs[code].classList.toggle("active", val > 0);
+    });
+    totalCount = nextTotal;
+    updateSummary();
+    saveState();
+  }
+
+  function undoLastChange() {
+    if (undoStack.length === 0) return;
+    const prev = undoStack.pop();
+    syncUndoButton();
+    applyCountsMap(prev.counts, prev.totalCount);
+    showToast("Undo செய்யப்பட்டது");
+  }
+
+  function showToast(message) {
+    toastMsg.textContent = message;
+    toastMsg.classList.add("show");
+    clearTimeout(showToast._timer);
+    showToast._timer = setTimeout(() => { toastMsg.classList.remove("show"); }, 1600);
+  }
+
+  function updateSummary() {
+    if (totalCount === 0) {
+      carbonList.innerHTML = `<div class="cb-empty-msg">எண்ணிக்கை சேர்க்கப்படவில்லை</div>`;
+      totalBitValue.textContent = "0nos";
+      return;
+    }
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < ITEMS.length; i++) {
+      const item = ITEMS[i];
+      const val = state.counts[item.code];
+      if (val > 0) {
+        const line = document.createElement("div");
+        line.textContent = `${item.label}: ${val}nos`;
+        frag.appendChild(line);
+      }
+    }
+    carbonList.replaceChildren(frag);
+    totalBitValue.textContent = `${totalCount}nos`;
+  }
+
+  function adjustCount(code, delta) {
+    const current = state.counts[code] || 0;
+    const next = current + delta;
+    if (next < 0) return;
+    pushUndoSnapshot();
+    state.counts[code] = next;
+    totalCount += delta;
+    if (valueRefs[code]) valueRefs[code].textContent = next;
+    if (cardRefs[code]) cardRefs[code].classList.toggle("active", next > 0);
+    updateSummary();
+    saveState();
+  }
+
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function generateHighQualityImageBlob() {
+    const activeItems = ITEMS.filter((item) => (state.counts[item.code] || 0) > 0);
+    const displayDate = formatDisplayDate(state.date);
+    const displayPlace = state.place.trim();
+
+    const scale = 3;
+    const outerPad = 18;
+    const tableX = outerPad;
+    const col1W = 210;
+    const col2W = 100;
+    const tableW = col1W + col2W;
+    const width = tableW + outerPad * 2;
+
+    const hasMeta = Boolean(displayDate || displayPlace);
+    const metaRowH = hasMeta ? 40 : 0;
+    const dataRowH = 38;
+    const rowCount = Math.max(activeItems.length, 1);
+    const totalRowH = 42;
+    const height = outerPad * 2 + metaRowH + rowCount * dataRowH + totalRowH;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = width * scale;
+    canvas.height = height * scale;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = "#f1f5f9";
+    ctx.fillRect(0, 0, width, height);
+
+    const tableY = outerPad;
+    const tableH = metaRowH + rowCount * dataRowH + totalRowH;
+
+    drawRoundRect(ctx, tableX, tableY, tableW, tableH, 10);
+    ctx.fillStyle = "#ffffff";
+    ctx.fill();
+
+    ctx.save();
+    drawRoundRect(ctx, tableX, tableY, tableW, tableH, 10);
+    ctx.clip();
+
+    let curY = tableY;
+    ctx.textBaseline = "middle";
+
+    if (hasMeta) {
+      ctx.fillStyle = "#e2e8f0";
+      ctx.fillRect(tableX, curY, tableW, metaRowH);
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "700 13px system-ui, -apple-system, 'Noto Sans Tamil', sans-serif";
+      ctx.textAlign = "left";
+      if (displayDate) ctx.fillText(`Date: ${displayDate}`, tableX + 12, curY + metaRowH / 2);
+      if (displayPlace) {
+        ctx.textAlign = "right";
+        ctx.fillText(`Place: ${displayPlace}`, tableX + tableW - 12, curY + metaRowH / 2);
+        ctx.textAlign = "left";
+      }
+      curY += metaRowH;
+    }
+
+    if (activeItems.length === 0) {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(tableX, curY, tableW, dataRowH);
+      ctx.fillStyle = "#64748b";
+      ctx.font = "500 13.5px system-ui, -apple-system, 'Noto Sans Tamil', sans-serif";
+      ctx.fillText("No items", tableX + 12, curY + dataRowH / 2);
+      ctx.fillStyle = "#334155";
+      ctx.font = "700 13.5px system-ui, -apple-system, 'Noto Sans Tamil', sans-serif";
+      ctx.fillText("0nos", tableX + col1W + 12, curY + dataRowH / 2);
+      curY += dataRowH;
+    } else {
+      activeItems.forEach((item, idx) => {
+        ctx.fillStyle = idx % 2 === 0 ? "#ffffff" : "#f8fafc";
+        ctx.fillRect(tableX, curY, tableW, dataRowH);
+        ctx.fillStyle = "#0f172a";
+        ctx.font = "600 14px system-ui, -apple-system, 'Noto Sans Tamil', sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(item.label, tableX + 12, curY + dataRowH / 2);
+        ctx.font = "800 14px system-ui, -apple-system, 'Noto Sans Tamil', sans-serif";
+        ctx.fillText(`${state.counts[item.code]}nos`, tableX + col1W + 12, curY + dataRowH / 2);
+        curY += dataRowH;
+      });
+    }
+
+    ctx.fillStyle = "#dbeafe";
+    ctx.fillRect(tableX, curY, tableW, totalRowH);
+    ctx.fillStyle = "#1e3a8a";
+    ctx.font = "800 14.5px system-ui, -apple-system, 'Noto Sans Tamil', sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("Total bit", tableX + 12, curY + totalRowH / 2);
+    ctx.fillText(`${totalCount}nos`, tableX + col1W + 12, curY + totalRowH / 2);
+
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 1.2;
+    const colSplitY = hasMeta ? tableY + metaRowH : tableY;
+    ctx.beginPath();
+    ctx.moveTo(tableX + col1W, colSplitY);
+    ctx.lineTo(tableX + col1W, tableY + tableH);
+    ctx.stroke();
+
+    if (hasMeta) {
+      ctx.beginPath();
+      ctx.moveTo(tableX, tableY + metaRowH);
+      ctx.lineTo(tableX + tableW, tableY + metaRowH);
+      ctx.stroke();
+    }
+
+    for (let r = 1; r <= rowCount; r++) {
+      const lineY = tableY + metaRowH + r * dataRowH;
+      ctx.beginPath();
+      ctx.moveTo(tableX, lineY);
+      ctx.lineTo(tableX + tableW, lineY);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+    drawRoundRect(ctx, tableX, tableY, tableW, tableH, 10);
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    return new Promise((resolve) => {
+      canvas.toBlob((blob) => resolve(blob), "image/png", 1.0);
+    });
+  }
+
+  async function shareHighQualityImage() {
+    if (isSharing) return;
+    isSharing = true;
+    showToast("HD படம் தயாராகிறது...");
+    try {
+      const blob = await generateHighQualityImageBlob();
+      if (!blob) { showToast("படம் உருவாக்க முடியவில்லை"); return; }
+      const fileName = `carbon-bit-${state.date || "list"}.png`;
+      const file = new File([blob], fileName, { type: "image/png" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], title: "Bit Counter" });
+      } else {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("HD படம் பதிவிறக்கப்பட்டது!");
+      }
+    } catch (err) {
+      if (err && err.name !== "AbortError") showToast("பகிர முடியவில்லை");
+    } finally {
+      isSharing = false;
+    }
+  }
+
+  function createCard(code) {
+    const card = document.createElement("div");
+    card.className = `cb-box-card ${(state.counts[code] || 0) > 0 ? "active" : ""}`;
+
+    const label = document.createElement("div");
+    label.className = "cb-code-label";
+    label.textContent = code;
+
+    const valueEl = document.createElement("div");
+    valueEl.className = "cb-count-value";
+    valueEl.textContent = state.counts[code] || 0;
+
+    const controls = document.createElement("div");
+    controls.className = "cb-controls";
+
+    const minusBtn = document.createElement("button");
+    minusBtn.className = "cb-btn cb-btn-minus";
+    minusBtn.type = "button";
+    minusBtn.textContent = "−";
+    minusBtn.dataset.code = code;
+    minusBtn.dataset.delta = "-1";
+
+    const plusBtn = document.createElement("button");
+    plusBtn.className = "cb-btn cb-btn-plus";
+    plusBtn.type = "button";
+    plusBtn.textContent = "+";
+    plusBtn.dataset.code = code;
+    plusBtn.dataset.delta = "1";
+
+    controls.appendChild(minusBtn);
+    controls.appendChild(plusBtn);
+
+    card.appendChild(label);
+    card.appendChild(valueEl);
+    card.appendChild(controls);
+
+    cardRefs[code] = card;
+    valueRefs[code] = valueEl;
+    return card;
+  }
+
+  function renderRows() {
+    const frag = document.createDocumentFragment();
+    ROWS.forEach((rowCodes) => {
+      const rowDiv = document.createElement("div");
+      rowDiv.className = "cb-series-row";
+      rowCodes.forEach((code) => rowDiv.appendChild(createCard(code)));
+      frag.appendChild(rowDiv);
+    });
+    rowsContainer.replaceChildren(frag);
+    updateSummary();
+  }
+
+  function initCarbon() {
+    state = loadState();
+    totalCount = Object.values(state.counts).reduce((sum, val) => sum + val, 0);
+    dateInput.value = state.date;
+    placeInput.value = state.place;
+    syncUndoButton();
+    renderRows();
+  }
+
+  rowsContainer.addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-code]");
+    if (!btn) return;
+    adjustCount(btn.dataset.code, Number(btn.dataset.delta));
+  });
+
+  dateInput.addEventListener("change", () => { state.date = dateInput.value; saveState(); });
+  placeInput.addEventListener("input", () => { state.place = placeInput.value; saveState(); });
+  undoBtn.addEventListener("click", undoLastChange);
+  shareBtn.addEventListener("click", shareHighQualityImage);
+
+  resetAllBtn.addEventListener("click", () => {
+    if (totalCount === 0) return;
+    pushUndoSnapshot();
+    const zeros = {};
+    ALL_CODES.forEach((code) => (zeros[code] = 0));
+    applyCountsMap(zeros, 0);
+    showToast("அனைத்தும் பூஜ்ஜியமாக்கப்பட்டன (Undo மூலம் மீட்கலாம்)");
+  });
+
+  initCarbon();
+
+  var ov = document.getElementById("carbonOv");
+  window.CarbonApp = {
+    open: function() {
+      initCarbon();
+      ov.style.display = "flex";
+      var sc = ov.querySelector(".cb-scroll");
+      if (sc) sc.scrollTop = 0;
+    },
+    close: function() { ov.style.display = "none"; },
+    adjust: function(code, delta) {
+      initCarbon();
+      const normCode = String(code || "").trim().toUpperCase();
+      if (!ALL_CODES.includes(normCode)) return false;
+      adjustCount(normCode, Number(delta) || 0);
+      return true;
+    },
+    resetAll: function() {
+      initCarbon();
+      if (totalCount === 0) return;
+      pushUndoSnapshot();
+      const zeros = {};
+      ALL_CODES.forEach((code) => (zeros[code] = 0));
+      applyCountsMap(zeros, 0);
+    },
+    getSummary: function() {
+      initCarbon();
+      const active = ITEMS.filter((it) => (state.counts[it.code] || 0) > 0)
+        .map((it) => ({ code: it.code, label: it.label, count: state.counts[it.code] }));
+      return { date: state.date, place: state.place, items: active, totalCount: totalCount };
+    },
+    shareImage: function() { initCarbon(); return shareHighQualityImage(); }
+  };
+
+  document.getElementById("btnCarbonAdd").addEventListener("click", function() { window.CarbonApp.open(); });
+  document.getElementById("btnCarbonClose").addEventListener("click", function() { window.CarbonApp.close(); });
+})();
+</script>
+
+<!-- =========================================================================
+     GPS OVERLAY (Individual Shop Borders + 2-Stage Tamil Female Voice + Priority Sort)
+     ========================================================================= -->
+<style>
+#gpsOv{display:none;position:fixed;inset:0;z-index:300;background:#f1f5f9;flex-direction:column;color:#0f172a}
+#gpsOv *{box-sizing:border-box}
+#gpsOv .gps-top-bar{position:relative;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;min-height:46px;background:#1e3a8a;color:#fff;font-weight:800;flex-shrink:0}
+#gpsOv .gps-top-title{position:absolute;left:0;right:0;text-align:center;pointer-events:none;font-size:16px;letter-spacing:.5px}
+#gpsOv .gps-close-btn{background:#fff;color:#1e3a8a;border:0;border-radius:8px;padding:6px 14px;font-weight:800;font-size:13px;cursor:pointer;position:relative;z-index:1}
+#gpsOv .gps-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:48px}
+#gpsOv .gps-main{max-width:520px;margin:0 auto;padding:12px;display:flex;flex-direction:column;gap:12px}
+#gpsOv .gps-card{background:#fff;border:1px solid #cbd5e1;border-radius:14px;padding:14px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+#gpsOv .gps-badge-off{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(15,23,42,.7);color:#e2e8f0;border:1px solid rgba(255,255,255,.15);white-space:nowrap;position:relative;z-index:1}
+#gpsOv .gps-badge-on{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:800;background:rgba(16,185,129,.25);color:#ecfdf5;border:1px solid rgba(52,211,153,.5);white-space:nowrap;position:relative;z-index:1}
+#gpsOv .gps-dot-off{width:8px;height:8px;border-radius:50%;background:#94a3b8;display:inline-block}
+#gpsOv .gps-dot-on{width:8px;height:8px;border-radius:50%;background:#34d399;display:inline-block;animation:gpsPing 1.2s infinite}
+@keyframes gpsPing{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.35)}}
+#gpsOv .gps-status-ok{background:#eff6ff;border-left:4px solid #1d4ed8;color:#1e293b;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.5;margin-bottom:10px}
+#gpsOv .gps-status-err{background:#fef2f2;border-left:4px solid #dc2626;color:#7f1d1d;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.5;margin-bottom:10px}
+#gpsOv .gps-track-start{width:100%;padding:13px 16px;border-radius:12px;background:#059669;color:#fff;font-weight:800;font-size:15px;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 2px 6px rgba(5,150,105,.25)}
+#gpsOv .gps-track-stop{width:100%;padding:13px 16px;border-radius:12px;background:#dc2626;color:#fff;font-weight:800;font-size:15px;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 2px 6px rgba(220,38,38,.25)}
+#gpsOv .gps-sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#gpsOv .gps-h2{margin:0;font-size:15px;font-weight:800;color:#0f172a}
+#gpsOv .gps-fld-lbl{display:block;font-size:11.5px;font-weight:700;color:#475569;margin-bottom:4px}
+#gpsOv .gps-inp,#gpsOv .gps-ta{width:100%;padding:9px 11px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:13px;font-weight:600;color:#0f172a;background:#fff;outline:none}
+#gpsOv .gps-inp:focus,#gpsOv .gps-ta:focus{border-color:#2563eb}
+#gpsOv .gbtn{border:0;border-radius:9px;padding:8px 12px;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;line-height:1.2}
+#gpsOv .gbtn-amber{background:#f59e0b;color:#fff}
+#gpsOv .gbtn-slate{background:#475569;color:#fff;width:100%;margin-top:6px;padding:9px 12px}
+#gpsOv .gbtn-navy{background:#1e3a8a;color:#fff;width:100%;padding:11px 14px;font-size:14px}
+#gpsOv .gbtn-green{background:#059669;color:#fff;flex:1}
+#gpsOv .gbtn-gray{background:#64748b;color:#fff}
+#gpsOv .gbtn-blue{background:#1d4ed8;color:#fff}
+#gpsOv .gbtn-soft-indigo{background:#e0e7ff;color:#1e3a8a}
+#gpsOv .gbtn-red{background:#dc2626;color:#fff;padding:5px 9px;font-size:11px}
+#gpsOv .gbtn-muted{background:#94a3b8;color:#fff;padding:5px 9px;font-size:11px}
+#gpsOv .gbtn-soft-red{background:#fee2e2;color:#b91c1c}
+/* Individual Shop Card with Distinct Border */
+#gpsOv .gps-shop-item{background:#ffffff;border:1.5px solid #cbd5e1;border-radius:12px;padding:12px;margin-bottom:10px;box-shadow:0 1px 3px rgba(15,23,42,.05)}
+#gpsOv .gps-shop-item:last-child{margin-bottom:0}
+#gpsOv .gps-shop-item.ready{border-color:#86efac;background:#fcfffd}
+#gpsOv .gps-shop-item.alerting{border:2px solid #ef4444;background:#fffafa;box-shadow:0 3px 10px rgba(239,68,68,.15)}
+#gpsOv .gps-lbl-tiny{display:block;font-size:10.5px;font-weight:800;color:#64748b;text-transform:uppercase}
+#gpsOv .gps-shop-title-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:2px}
+#gpsOv .gps-shop-name{font-size:15px;font-weight:800;color:#1e3a8a}
+#gpsOv .gbadge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800}
+#gpsOv .gbadge-blue{background:#dbeafe;color:#1e40af}
+#gpsOv .gbadge-amber{background:#fef3c7;color:#92400e}
+#gpsOv .gbadge-orange{background:#ffedd5;color:#9a3412}
+#gpsOv .gbadge-green{background:#dcfce7;color:#166534}
+#gpsOv .gbadge-gray{background:#e2e8f0;color:#475569}
+#gpsOv .gbadge-red{background:#fee2e2;color:#b91c1c}
+#gpsOv .gps-items-box{margin-top:10px;border-radius:10px;overflow:hidden;border:1px solid #cbd5e1;background:#fff}
+#gpsOv .gps-items-hdr{background:#f1f5f9;padding:6px 10px;font-size:11.5px;font-weight:800;color:#1e3a5f;border-bottom:1px solid #cbd5e1;display:flex;justify-content:space-between;align-items:center}
+#gpsOv .gps-items-tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
+#gpsOv .gps-items-tbl{width:100%;border-collapse:collapse;font-size:12px;font-weight:700;color:#0f172a}
+#gpsOv .gps-items-tbl th{background:#1e3a5f;color:#fff;padding:6px 6px;font-size:11px;font-weight:800;text-align:center;border:1px solid #2b4c78;white-space:nowrap}
+#gpsOv .gps-items-tbl th.th-desc{text-align:left}
+#gpsOv .gps-items-tbl td{padding:6px 6px;border:1px solid #cbd5e1;text-align:center;vertical-align:middle}
+#gpsOv .gps-items-tbl tbody tr:nth-child(even) td{background:#f8fafc}
+#gpsOv .gps-items-tbl td.td-sn{width:42px;font-weight:800;color:#334155}
+#gpsOv .gps-items-tbl td.td-desc{text-align:left;font-weight:800;word-break:break-word;line-height:1.35}
+#gpsOv .gps-items-tbl td.td-qty{width:76px;font-weight:900;color:#1e3a8a;white-space:nowrap}
+#gpsOv .gps-site-tag{display:inline-block;margin-left:5px;padding:1px 5px;font-size:10px;font-weight:800;border-radius:4px;background:#e0e7ff;color:#1e3a8a;vertical-align:middle}
+#gpsOv .gps-edit-box{margin-top:10px;padding:12px;border-radius:12px;background:#eff6ff;border:1px solid #bfdbfe;display:flex;flex-direction:column;gap:9px}
+#gpsOv .gps-btn-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#gpsOv .gps-del-confirm{display:inline-flex;align-items:center;gap:5px;background:#fef2f2;padding:4px 8px;border-radius:8px;border:1px solid #fecaca}
+#gpsOv .gps-loc-txt{margin-top:6px;font-size:11px;color:#64748b;font-weight:600}
+#gpsOv .gps-alert-box{margin-top:10px;padding:11px 12px;border-radius:11px;background:#fef2f2;border:1px solid #fca5a5;border-left:4px solid #dc2626;color:#7f1d1d}
+</style>
+
+<div id="gpsOv">
+  <div class="gps-top-bar">
+    <span id="gpsPulseBadge" class="gps-badge-off">
+      <span class="gps-dot-off"></span>
+      OFF
+    </span>
+    <span class="gps-top-title">GPS</span>
+    <button type="button" id="btnGpsClose" class="gps-close-btn">Close</button>
+  </div>
+
+  <div class="gps-scroll">
+    <div class="gps-main">
+      <section class="gps-card">
+        <div id="gpsStatusBox" class="gps-status-ok" style="display:none"></div>
+        <button id="gpsTrackBtn" type="button" data-gps-act="toggle" class="gps-track-start">
+          <span>RUN</span>
+        </button>
+      </section>
+
+      <section class="gps-card" style="background:#f8fafc">
+        <div class="gps-sec-head" style="margin-bottom:10px">
+          <h2 class="gps-h2">கடைகள் பட்டியல்</h2>
+          <button type="button" data-gps-act="resetAll" class="gbtn gbtn-amber" style="white-space:nowrap">
+            அனைத்து அலர்ட் ரீசெட்
+          </button>
+        </div>
+        <div id="gpsShopList"></div>
+      </section>
+
+      <section class="gps-card">
+        <div data-gps-act="toggleNewShop" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none">
+          <h2 class="gps-h2" style="margin:0">NEW SHOP</h2>
+          <span id="gpsNewShopArrow" style="font-size:12px;font-weight:800;color:#64748b">▼</span>
+        </div>
+
+        <div id="gpsNewShopBody" style="display:none;flex-direction:column;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid #f1f5f9">
+          <div>
+            <label for="gpsShopName" class="gps-fld-lbl">கடையின் பெயர்</label>
+            <input type="text" id="gpsShopName" class="gps-inp" placeholder="எ.கா: ஸ்ரீ முருகன் ஆட்டோ பார்ட்ஸ்">
+          </div>
+
+          <div>
+            <label for="gpsCoords" class="gps-fld-lbl">Google Maps எண்கள் (Latitude, Longitude)</label>
+            <input type="text" id="gpsCoords" class="gps-inp" placeholder="எ.கா: 11.390690, 77.891445">
+            <button type="button" data-gps-act="curLoc" class="gbtn gbtn-slate">தற்போதைய GPS எடு</button>
+          </div>
+
+          <div>
+            <label for="gpsAlertKm" class="gps-fld-lbl">அலர்ட் தூரம் (கி.மீ - Alert Km)</label>
+            <input type="number" id="gpsAlertKm" step="0.1" min="0.1" value="1.5" class="gps-inp" placeholder="எ.கா: 1.5">
+          </div>
+
+          <div>
+            <label for="gpsItems" class="gps-fld-lbl">வாங்க வேண்டிய பொருட்கள்</label>
+            <textarea id="gpsItems" rows="2" class="gps-ta" placeholder="பொருட்களைச் சேர்த்தால் மட்டுமே அலர்ட் வரும்"></textarea>
+          </div>
+
+          <button type="button" data-gps-act="addShop" class="gbtn gbtn-navy">
+            கடையைச் சேமி
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  const DEFAULT_ALERT_RADIUS_KM = 1.5;
+  const NEAR_SHOP_KM = 0.05; // 50 மீட்டர் (0.05 கி.மீ)
+
+  const defaultShops = [
+    { id: 101, name: "Vinayaga hyd (Vinayaga)", lat: 11.390690, lng: 77.891445, alertRadiusKm: 1.5, items: "", alerted: false, nearAlerted: false, alertedAt: null, alertDismissed: false, lastDistance: null },
+    { id: 102, name: "Trus", lat: 11.388778, lng: 77.893156, alertRadiusKm: 1.5, items: "", alerted: false, nearAlerted: false, alertedAt: null, alertDismissed: false, lastDistance: null },
+    { id: 103, name: "SBH", lat: 11.388876, lng: 77.893118, alertRadiusKm: 1.5, items: "", alerted: false, nearAlerted: false, alertedAt: null, alertDismissed: false, lastDistance: null },
+    { id: 104, name: "Palaniandaver", lat: 11.389891, lng: 77.893649, alertRadiusKm: 1.5, items: "", alerted: false, nearAlerted: false, alertedAt: null, alertDismissed: false, lastDistance: null }
+  ];
+
+  let shops = [];
+  function loadGpsShops() {
+    try {
+      const savedData = localStorage.getItem('autoShops_v3');
+      shops = savedData ? JSON.parse(savedData) : JSON.parse(JSON.stringify(defaultShops));
+      shops = shops.map(s => ({
+        ...s,
+        alertRadiusKm: (typeof s.alertRadiusKm === 'number' && s.alertRadiusKm > 0) ? s.alertRadiusKm : DEFAULT_ALERT_RADIUS_KM,
+        nearAlerted: Boolean(s.nearAlerted),
+        alertedAt: (typeof s.alertedAt === 'number') ? s.alertedAt : null
+      }));
+      localStorage.setItem('autoShops_v3', JSON.stringify(shops));
+    } catch (e) {
+      shops = JSON.parse(JSON.stringify(defaultShops));
+    }
+  }
+  loadGpsShops();
+
+  let watchId = null;
+  let pollTimer = null;
+  let isTrackingActive = false;
+  let useLowAccuracyFallback = false;
+  let wakeLock = null;
+  let editingShopId = null;
+  let confirmDeleteId = null;
+  let sharedAudioCtx = null;
+  let isNewShopOpen = false;
+
+  function setNewShopOpen(open) {
+    isNewShopOpen = Boolean(open);
+    const body = document.getElementById("gpsNewShopBody");
+    const arrow = document.getElementById("gpsNewShopArrow");
+    if (body) body.style.display = isNewShopOpen ? "flex" : "none";
+    if (arrow) arrow.textContent = isNewShopOpen ? "▲" : "▼";
+  }
+
+  function unlockAudio() {
+    try {
+      if (!sharedAudioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) sharedAudioCtx = new AudioContextClass();
+      }
+      if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
+        sharedAudioCtx.resume();
+      }
+    } catch (e) {}
+  }
+
+  function getShopRadiusKm(shop) {
+    const val = parseFloat(shop.alertRadiusKm);
+    return (!isNaN(val) && val > 0) ? val : DEFAULT_ALERT_RADIUS_KM;
+  }
+
+  function hasValidLocation(shop) {
+    return typeof shop.lat === 'number' && typeof shop.lng === 'number' && !isNaN(shop.lat) && !isNaN(shop.lng);
+  }
+
+  function hasItemsToBuy(shop) {
+    return Boolean(shop.items && shop.items.trim().length > 0);
+  }
+
+  function escapeHtml(text) {
+    if (!text) return "";
+    return String(text).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function showStatusMessage(html, isError = false) {
+    const statusBox = document.getElementById('gpsStatusBox');
+    if (!statusBox) return;
+    if (!html) {
+      statusBox.style.display = "none";
+      statusBox.innerHTML = "";
+      return;
+    }
+    statusBox.style.display = "block";
+    statusBox.className = isError ? "gps-status-err" : "gps-status-ok";
+    statusBox.innerHTML = html;
+  }
+
+  function saveShops(skipRender = false) {
+    try { localStorage.setItem('autoShops_v3', JSON.stringify(shops)); } catch (e) {}
+    if (!skipRender && editingShopId === null) renderShops();
+  }
+
+  function formatGeoError(err) {
+    if (window.isSecureContext === false) return "பாதுகாப்பான HTTPS இணைப்பில் மட்டுமே GPS வேலை செய்யும்.";
+    if (!err) return "GPS சிக்னல் கிடைக்கவில்லை. போனில் Location ON செய்து அனுமதி வழங்கவும்.";
+    if (err.code === 1) return "Location அனுமதி மறுக்கப்பட்டுள்ளது. போன் Settings → Location-ல் Allow செய்யவும்.";
+    if (err.code === 2) return "GPS இருப்பிடத்தைக் கண்டறிய முடியவில்லை. போனில் Location (GPS) ON ஆக உள்ளதா எனப் பார்க்கவும்.";
+    if (err.code === 3) return "GPS சிக்னல் பெற தாமதமாகிறது. திறந்தவெளியில் முயற்சிக்கவும்.";
+    return "GPS பிழை: " + escapeHtml(err.message || "சிக்னல் கிடைக்கவில்லை");
+  }
+
+  function getBestCurrentPosition(onSuccess, onError) {
+    if (!navigator.geolocation) { onError(null); return; }
+    navigator.geolocation.getCurrentPosition(
+      onSuccess,
+      function (err) {
+        if (err && err.code === 1) { onError(err); return; }
+        navigator.geolocation.getCurrentPosition(
+          onSuccess,
+          onError,
+          { enableHighAccuracy: false, maximumAge: 60000, timeout: 15000 }
+        );
+      },
+      { enableHighAccuracy: true, maximumAge: 10000, timeout: 10000 }
+    );
+  }
+
+  function useCurrentLocation() {
+    if (!navigator.geolocation) { showStatusMessage("<strong>பிழை:</strong> உங்கள் சாதனத்தில் GPS வசதி இல்லை.", true); return; }
+    showStatusMessage("தற்போதைய GPS இருப்பிடம் எடுக்கப்படுகிறது...");
+    getBestCurrentPosition(pos => {
+      document.getElementById('gpsCoords').value = pos.coords.latitude.toFixed(6) + ", " + pos.coords.longitude.toFixed(6);
+      const acc = pos.coords.accuracy ? ` (±${Math.round(pos.coords.accuracy)}m)` : "";
+      showStatusMessage(`<strong>வெற்றி:</strong> தற்போதைய GPS இருப்பிடம் நிரப்பப்பட்டது${acc}.`);
+    }, err => {
+      showStatusMessage("<strong>பிழை:</strong> " + formatGeoError(err), true);
+    });
+  }
+
+  function useCurrentLocationForEdit(id) {
+    if (!navigator.geolocation) { showStatusMessage("<strong>பிழை:</strong> உங்கள் சாதனத்தில் GPS வசதி இல்லை.", true); return; }
+    showStatusMessage("கடைக்கான தற்போதைய GPS இருப்பிடம் எடுக்கப்படுகிறது...");
+    getBestCurrentPosition(pos => {
+      const inputEl = document.getElementById(`gps-edit-coords-${id}`);
+      if (inputEl) inputEl.value = pos.coords.latitude.toFixed(6) + ", " + pos.coords.longitude.toFixed(6);
+      const acc = pos.coords.accuracy ? ` (±${Math.round(pos.coords.accuracy)}m)` : "";
+      showStatusMessage(`<strong>வெற்றி:</strong> தற்போதைய GPS இருப்பிடம் எடுக்கப்பட்டது${acc}. இப்போது 'சேமி' அழுத்தவும்.`);
+    }, err => {
+      showStatusMessage("<strong>பிழை:</strong> " + formatGeoError(err), true);
+    });
+  }
+
+  function findMatchingShop(vendorName) {
+    const cleanVendor = vendorName.trim().toLowerCase();
+    if (!cleanVendor) return null;
+    const genericPrefixes = ["new", "sri", "the", "m/s"];
+    let match = shops.find(s => s.name.trim().toLowerCase() === cleanVendor);
+    if (match) return match;
+    match = shops.find(s => {
+      const shopLower = s.name.trim().toLowerCase();
+      const inParens = shopLower.match(/\(([^)]+)\)/);
+      if (inParens && inParens[1].trim() === cleanVendor) return true;
+      const firstWord = shopLower.split(/[\s(/-]+/)[0];
+      return firstWord === cleanVendor && cleanVendor.length >= 3 && !genericPrefixes.includes(cleanVendor);
+    });
+    return match || null;
+  }
+
+  function formatListItemForGps(it) {
+    const desc = String(it.item || "").trim();
+    if (!desc) return "";
+    const qty = (it.qty !== "" && it.qty != null) ? String(it.qty).trim() : "";
+    const uom = String(it.uom || "").trim();
+    const site = String(it.site || "").trim();
+    let qtyPart = "";
+    if (qty && uom) qtyPart = ` - ${qty} ${uom}`;
+    else if (qty) qtyPart = ` - ${qty}`;
+    else if (uom) qtyPart = ` (${uom})`;
+    const sitePart = site ? ` [${site}]` : "";
+    return `• ${desc}${qtyPart}${sitePart}`;
+  }
+
+  function parseShopItemRow(rawLine, idx) {
+    let line = String(rawLine || "").trim().replace(/^[•\-*]\s*/, "");
+    let site = "";
+    const siteMatch = line.match(/\s*\[([^\]]+)\]\s*$/);
+    if (siteMatch) {
+      site = siteMatch[1].trim();
+      line = line.slice(0, siteMatch.index).trim();
+    }
+    let desc = line;
+    let qtyUnit = "-";
+    const dashMatch = line.match(/^(.*?)\s+-\s+([0-9.,]+(?:\s*[A-Za-z]+)?)$/);
+    if (dashMatch) {
+      desc = dashMatch[1].trim();
+      qtyUnit = dashMatch[2].trim();
+    } else {
+      const parenMatch = line.match(/^(.*?)\s+\(([A-Za-z]+)\)$/);
+      if (parenMatch) {
+        desc = parenMatch[1].trim();
+        qtyUnit = parenMatch[2].trim();
+      }
+    }
+    return { sno: idx + 1, desc, site, qtyUnit };
+  }
+
+  function renderShopItemsTable(itemsText) {
+    const lines = String(itemsText || "").split("\n").map(l => l.trim()).filter(Boolean);
+    if (!lines.length) return "";
+    const rowsHtml = lines.map((ln, idx) => {
+      const r = parseShopItemRow(ln, idx);
+      const siteBadge = r.site ? `<span class="gps-site-tag">${escapeHtml(r.site)}</span>` : "";
+      return `<tr>
+        <td class="td-sn">${r.sno}</td>
+        <td class="td-desc">${escapeHtml(r.desc)}${siteBadge}</td>
+        <td class="td-qty">${escapeHtml(r.qtyUnit)}</td>
+      </tr>`;
+    }).join("");
+
+    return `
+      <div class="gps-items-box">
+        <div class="gps-items-hdr">
+          <span>🛒 வாங்க வேண்டிய பொருட்கள்</span>
+          <span>(${lines.length})</span>
+        </div>
+        <div class="gps-items-tw">
+          <table class="gps-items-tbl">
+            <thead>
+              <tr>
+                <th style="width:42px">S.No</th>
+                <th class="th-desc">Item Description</th>
+                <th style="width:76px">Qty / Unit</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  function renameShopVendor(oldName, newName) {
+    const shop = findMatchingShop(oldName);
+    if (shop && newName) { shop.name = newName; saveShops(); }
+  }
+
+  function syncFromNaveenList(allItems, opts) {
+    opts = opts || {};
+    const createMissing = opts.createMissing !== false;
+    const listItems = Array.isArray(allItems) ? allItems : [];
+    const unboughtByShopId = new Map();
+    const newVendorGroups = new Map();
+
+    listItems.forEach(it => {
+      if (it.buy) return;
+      const vendor = String(it.vendor || "UNLIST").trim() || "UNLIST";
+      const line = formatListItemForGps(it);
+      if (!line) return;
+      const matched = findMatchingShop(vendor);
+      if (matched) {
+        if (!unboughtByShopId.has(matched.id)) unboughtByShopId.set(matched.id, []);
+        const arr = unboughtByShopId.get(matched.id);
+        if (!arr.includes(line)) arr.push(line);
+      } else if (createMissing) {
+        const vKey = vendor.toUpperCase();
+        if (!newVendorGroups.has(vKey)) newVendorGroups.set(vKey, { displayName: vendor, lines: [] });
+        const grp = newVendorGroups.get(vKey);
+        if (!grp.lines.includes(line)) grp.lines.push(line);
+      }
+    });
+
+    let changed = false;
+    let idxOffset = 1;
+    newVendorGroups.forEach(grp => {
+      const newShop = {
+        id: Date.now() + idxOffset++,
+        name: grp.displayName,
+        lat: null,
+        lng: null,
+        alertRadiusKm: DEFAULT_ALERT_RADIUS_KM,
+        items: grp.lines.join("\n"),
+        syncedLines: grp.lines.slice(),
+        alerted: false,
+        nearAlerted: false,
+        alertedAt: null,
+        alertDismissed: false,
+        lastDistance: null
+      };
+      shops.push(newShop);
+      unboughtByShopId.set(newShop.id, grp.lines.slice());
+      changed = true;
+    });
+
+    shops.forEach(shop => {
+      const prevSynced = Array.isArray(shop.syncedLines) ? shop.syncedLines : [];
+      const nextSynced = unboughtByShopId.get(shop.id) || [];
+      const currentLines = (shop.items || "").split("\n").map(l => l.trim()).filter(Boolean);
+      const manualLines = currentLines.filter(l => !l.startsWith("• ") && !prevSynced.includes(l) && !nextSynced.includes(l));
+      const combined = [...manualLines];
+      nextSynced.forEach(l => { if (!combined.includes(l)) combined.push(l); });
+
+      const nextItemsStr = combined.join("\n");
+      const syncedChanged = JSON.stringify(prevSynced) !== JSON.stringify(nextSynced);
+      if (shop.items !== nextItemsStr || syncedChanged) {
+        const hadNewAdded = nextSynced.some(l => !prevSynced.includes(l));
+        shop.items = nextItemsStr;
+        shop.syncedLines = nextSynced.slice();
+        if (hadNewAdded) {
+          shop.alerted = false;
+          shop.nearAlerted = false;
+          shop.alertedAt = null;
+          shop.alertDismissed = false;
+        }
+        changed = true;
+      }
+    });
+
+    if (changed) saveShops();
+    return changed;
+  }
+
+  function addShop() {
+    const name = document.getElementById('gpsShopName').value.trim();
+    const coordsText = document.getElementById('gpsCoords').value.trim();
+    const alertKmVal = parseFloat(document.getElementById('gpsAlertKm').value);
+    const items = document.getElementById('gpsItems').value.trim();
+    if (!name) { showStatusMessage("<strong>பிழை:</strong> கடையின் பெயரை உள்ளிடவும்.", true); return; }
+
+    let lat = null, lng = null;
+    if (coordsText) {
+      const parts = coordsText.split(',');
+      lat = parseFloat(parts[0]);
+      lng = parseFloat(parts[1]);
+      if (isNaN(lat) || isNaN(lng)) { showStatusMessage("<strong>பிழை:</strong> சரியான Latitude, Longitude எண்களை உள்ளிடவும்.", true); return; }
+    }
+
+    const radiusKm = (!isNaN(alertKmVal) && alertKmVal > 0) ? alertKmVal : DEFAULT_ALERT_RADIUS_KM;
+    shops.push({
+      id: Date.now(),
+      name: name,
+      lat: lat,
+      lng: lng,
+      alertRadiusKm: radiusKm,
+      items: items,
+      alerted: false,
+      nearAlerted: false,
+      alertedAt: null,
+      alertDismissed: false,
+      lastDistance: null
+    });
+
+    document.getElementById('gpsShopName').value = '';
+    document.getElementById('gpsCoords').value = '';
+    document.getElementById('gpsAlertKm').value = '1.5';
+    document.getElementById('gpsItems').value = '';
+    saveShops();
+    showStatusMessage(`<strong>சேமிக்கப்பட்டது:</strong> "${escapeHtml(name)}" கடை (${radiusKm} கி.மீ அலர்ட்) பட்டியலில் சேர்க்கப்பட்டது.`);
+  }
+
+  function startEditItems(id) { editingShopId = id; confirmDeleteId = null; renderShops(); }
+  function cancelEdit() { editingShopId = null; renderShops(); }
+
+  function saveEditedItems(id) {
+    const nameEl = document.getElementById(`gps-edit-name-${id}`);
+    const coordsEl = document.getElementById(`gps-edit-coords-${id}`);
+    const kmEl = document.getElementById(`gps-edit-km-${id}`);
+    const itemsEl = document.getElementById(`gps-edit-items-${id}`);
+    if (!itemsEl) return;
+
+    const shop = shops.find(s => s.id === id);
+    if (!shop) return;
+
+    const newName = nameEl ? nameEl.value.trim() : shop.name;
+    if (!newName) { showStatusMessage("<strong>பிழை:</strong> கடையின் பெயர் காலியாக இருக்கக்கூடாது.", true); return; }
+
+    const coordsRaw = coordsEl ? coordsEl.value.trim() : '';
+    if (coordsRaw) {
+      const parts = coordsRaw.split(',');
+      const parsedLat = parseFloat(parts[0]);
+      const parsedLng = parseFloat(parts[1]);
+      if (isNaN(parsedLat) || isNaN(parsedLng)) { showStatusMessage("<strong>பிழை:</strong> சரியான Latitude, Longitude எண்களை உள்ளிடவும்.", true); return; }
+      shop.lat = parsedLat;
+      shop.lng = parsedLng;
+    } else {
+      shop.lat = null;
+      shop.lng = null;
+      shop.lastDistance = null;
+    }
+
+    const newKm = kmEl ? parseFloat(kmEl.value) : getShopRadiusKm(shop);
+    shop.name = newName;
+    shop.alertRadiusKm = (!isNaN(newKm) && newKm > 0) ? newKm : DEFAULT_ALERT_RADIUS_KM;
+    shop.items = itemsEl.value.trim();
+    shop.alerted = false;
+    shop.nearAlerted = false;
+    shop.alertedAt = null;
+    shop.alertDismissed = false;
+    editingShopId = null;
+    saveShops();
+    showStatusMessage(`<strong>புதுப்பிக்கப்பட்டது:</strong> "${escapeHtml(shop.name)}" விவரங்கள் சேமிக்கப்பட்டன.`);
+  }
+
+  function askDeleteShop(id) { confirmDeleteId = id; renderShops(); }
+  function cancelDeleteShop() { confirmDeleteId = null; renderShops(); }
+  function confirmDeleteShop(id) {
+    shops = shops.filter(s => s.id !== id);
+    if (editingShopId === id) editingShopId = null;
+    if (confirmDeleteId === id) confirmDeleteId = null;
+    saveShops();
+  }
+
+  function dismissAlert(id) {
+    const shop = shops.find(s => s.id === id);
+    if (shop) { shop.alertDismissed = true; saveShops(); }
+  }
+
+  function resetAlert(id) {
+    const shop = shops.find(s => s.id === id);
+    if (shop) {
+      shop.alerted = false;
+      shop.nearAlerted = false;
+      shop.alertedAt = null;
+      shop.alertDismissed = false;
+      saveShops();
+    }
+  }
+
+  function resetAllAlerts() {
+    shops.forEach(s => {
+      s.alerted = false;
+      s.nearAlerted = false;
+      s.alertedAt = null;
+      s.alertDismissed = false;
+    });
+    saveShops();
+    showStatusMessage("அனைத்து கடைகளின் அலர்ட் நிலையும் ரீசெட் செய்யப்பட்டது.");
+  }
+
+  function cleanShopNameForVoice(rawName) {
+    return String(rawName || "").replace(/\([^)]*\)/g, "").trim() || String(rawName || "");
+  }
+
+  function playGentleChime() {
+    try {
+      unlockAudio();
+      const ctx = sharedAudioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      const now = ctx.currentTime;
+      [659.25, 880].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.2);
+        gain.gain.setValueAtTime(0.32, now + idx * 0.2);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.2 + 0.25);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.2);
+        osc.stop(now + idx * 0.2 + 0.26);
+      });
+    } catch (e) {}
+  }
+
+  function speakTamilFemaleAlert(shopName, stage) {
+    playGentleChime();
+    const spokenShop = cleanShopNameForVoice(shopName);
+    const tamilMsg = (stage === "NEAR")
+      ? `${spokenShop} கடை அருகில் வந்துவிட்டீர்கள். வாங்க வேண்டிய பொருள்கள் உள்ளது, பொருட்களை வாங்கவும்.`
+      : `${spokenShop} கடையில் வாங்க வேண்டிய பொருள்கள் உள்ளது. பொருட்களை வாங்கவும்.`;
+
+    if (typeof window.speakAppTamil === "function") {
+      window.speakAppTamil(tamilMsg);
+    }
+    try {
+      if (navigator.vibrate) navigator.vibrate([350, 150, 350]);
+    } catch (e) {}
+  }
+
+  function simulateShopAlert(id) {
+    unlockAudio();
+    const shop = shops.find(s => s.id === id);
+    if (!shop || !hasItemsToBuy(shop)) return;
+    const radiusKm = getShopRadiusKm(shop);
+
+    if (!shop.alerted) {
+      shop.alerted = true;
+      shop.alertedAt = Date.now();
+      shop.alertDismissed = false;
+      shop.lastDistance = radiusKm.toFixed(2);
+      speakTamilFemaleAlert(shop.name, "BOUNDARY");
+    } else if (!shop.nearAlerted) {
+      shop.nearAlerted = true;
+      shop.alertDismissed = false;
+      shop.lastDistance = NEAR_SHOP_KM.toFixed(2);
+      speakTamilFemaleAlert(shop.name, "NEAR");
+    } else {
+      shop.alertDismissed = false;
+      speakTamilFemaleAlert(shop.name, "NEAR");
+    }
+    saveShops();
+    scrollGpsListTop();
+  }
+
+  function scrollGpsListTop() {
+    const sc = document.querySelector("#gpsOv .gps-scroll");
+    if (sc) sc.scrollTop = 0;
+  }
+
+  function getSortedShopsForDisplay() {
+    return shops.slice().sort((a, b) => {
+      const aActive = (a.alerted && hasItemsToBuy(a) && !a.alertDismissed) ? 1 : 0;
+      const bActive = (b.alerted && hasItemsToBuy(b) && !b.alertDismissed) ? 1 : 0;
+      if (aActive !== bActive) return bActive - aActive;
+      if (aActive && bActive) {
+        const at = a.alertedAt || 0;
+        const bt = b.alertedAt || 0;
+        if (at !== bt) return at - bt;
+      }
+      const aDist = (hasValidLocation(a) && a.lastDistance !== null) ? parseFloat(a.lastDistance) : 999999;
+      const bDist = (hasValidLocation(b) && b.lastDistance !== null) ? parseFloat(b.lastDistance) : 999999;
+      if (aDist !== bDist) return aDist - bDist;
+      return 0;
+    });
+  }
+
+  function getDistanceKm(lat1, lon1, lat2, lon2) {
+    const R = 6371;
+    const dLat = (lat2 - lat1) * Math.PI / 180;
+    const dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+              Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+              Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    return R * c;
+  }
+
+  function syncMainGpsButton(isLive) {
+    const mainBtn = document.getElementById('btnGpsAdd');
+    if (!mainBtn) return;
+    if (isLive) {
+      mainBtn.classList.add('live');
+      mainBtn.textContent = 'GPS (LIVE)';
+    } else {
+      mainBtn.classList.remove('live');
+      mainBtn.textContent = 'GPS';
+    }
+  }
+
+  function handlePositionUpdate(pos) {
+    if (!isTrackingActive) return;
+    const curLat = pos.coords.latitude;
+    const curLng = pos.coords.longitude;
+    const accText = pos.coords.accuracy ? ` (±${Math.round(pos.coords.accuracy)}m)` : "";
+    const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    showStatusMessage(`<strong>GPS இயங்குகிறது:</strong> ${curLat.toFixed(5)}, ${curLng.toFixed(5)}${accText} · ${nowTime}`);
+
+    let updated = false;
+    let newlyAlerted = false;
+
+    shops.forEach(shop => {
+      if (!hasValidLocation(shop)) return;
+
+      const dist = getDistanceKm(curLat, curLng, shop.lat, shop.lng);
+      const radiusKm = getShopRadiusKm(shop);
+      const exitBufferKm = Math.min(0.03, radiusKm * 0.15);
+      shop.lastDistance = dist.toFixed(2);
+      updated = true;
+
+      if (dist <= radiusKm) {
+        if (!shop.alerted && hasItemsToBuy(shop)) {
+          shop.alerted = true;
+          shop.alertedAt = Date.now();
+          shop.alertDismissed = false;
+          newlyAlerted = true;
+          speakTamilFemaleAlert(shop.name, "BOUNDARY");
+        }
+        if (dist <= NEAR_SHOP_KM && !shop.nearAlerted && hasItemsToBuy(shop)) {
+          shop.nearAlerted = true;
+          if (!shop.alertedAt) shop.alertedAt = Date.now();
+          shop.alertDismissed = false;
+          newlyAlerted = true;
+          speakTamilFemaleAlert(shop.name, "NEAR");
+        }
+      } else if (dist > radiusKm + exitBufferKm) {
+        if (shop.alerted || shop.nearAlerted || shop.alertDismissed) {
+          shop.alerted = false;
+          shop.nearAlerted = false;
+          shop.alertedAt = null;
+          shop.alertDismissed = false;
+        }
+      }
+    });
+
+    if (updated) saveShops();
+    if (newlyAlerted) scrollGpsListTop();
+  }
+
+  function startGeoWatcher(highAccuracy) {
+    if (watchId !== null) {
+      navigator.geolocation.clearWatch(watchId);
+      watchId = null;
+    }
+    watchId = navigator.geolocation.watchPosition(
+      handlePositionUpdate,
+      function (err) {
+        if (!isTrackingActive) return;
+        if (err && err.code === 1) {
+          showStatusMessage(`<strong>பிழை:</strong> ${formatGeoError(err)}`, true);
+          return;
+        }
+        if (highAccuracy && !useLowAccuracyFallback) {
+          useLowAccuracyFallback = true;
+          showStatusMessage("துல்லிய GPS தாமதமாகிறது — மொபைல் Network/GPS மூலம் தொடர்கிறது...");
+          startGeoWatcher(false);
+          return;
+        }
+        showStatusMessage(`<strong>கவனம்:</strong> ${formatGeoError(err)}`, true);
+      },
+      {
+        enableHighAccuracy: highAccuracy,
+        maximumAge: highAccuracy ? 4000 : 15000,
+        timeout: highAccuracy ? 12000 : 20000
+      }
+    );
+  }
+
+  async function startTracking() {
+    if (isTrackingActive) return;
+    unlockAudio();
+    const btn = document.getElementById('gpsTrackBtn');
+    const badge = document.getElementById('gpsPulseBadge');
+    if (!navigator.geolocation) {
+      showStatusMessage("<strong>பிழை:</strong> உங்கள் சாதனத்தில் GPS வசதி இல்லை.", true);
+      return;
+    }
+    isTrackingActive = true;
+    useLowAccuracyFallback = false;
+    try {
+      if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
+    } catch (e) {}
+    if (btn) { btn.className = "gps-track-stop"; btn.innerHTML = `<span>STOP</span>`; }
+    if (badge) { badge.className = "gps-badge-on"; badge.innerHTML = `<span class="gps-dot-on"></span>LIVE`; }
+    syncMainGpsButton(true);
+    showStatusMessage("GPS சிக்னல் தேடப்படுகிறது...");
+    getBestCurrentPosition(handlePositionUpdate, function () {});
+    startGeoWatcher(true);
+    if (pollTimer !== null) clearInterval(pollTimer);
+    pollTimer = setInterval(function () {
+      if (isTrackingActive) getBestCurrentPosition(handlePositionUpdate, function () {});
+    }, 6000);
+  }
+
+  function stopTracking() {
+    const btn = document.getElementById('gpsTrackBtn');
+    const badge = document.getElementById('gpsPulseBadge');
+    isTrackingActive = false;
+    useLowAccuracyFallback = false;
+    if (watchId !== null) { navigator.geolocation.clearWatch(watchId); watchId = null; }
+    if (pollTimer !== null) { clearInterval(pollTimer); pollTimer = null; }
+    if (wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
+    if (btn) { btn.className = "gps-track-start"; btn.innerHTML = `<span>RUN</span>`; }
+    if (badge) { badge.className = "gps-badge-off"; badge.innerHTML = `<span class="gps-dot-off"></span>OFF`; }
+    syncMainGpsButton(false);
+    showStatusMessage("");
+  }
+
+  function toggleTracking() {
+    if (isTrackingActive || watchId !== null) stopTracking();
+    else startTracking();
+  }
+
+  function renderShops() {
+    const list = document.getElementById('gpsShopList');
+    if (!list) return;
+
+    if (shops.length === 0) {
+      list.innerHTML = `<p style="padding:20px 0;text-align:center;font-size:13px;color:#64748b">கடைகள் எதுவும் இல்லை.</p>`;
+      return;
+    }
+
+    const orderedShops = getSortedShopsForDisplay();
+
+    list.innerHTML = orderedShops.map(shop => {
+      const hasItems = hasItemsToBuy(shop);
+      const hasLoc = hasValidLocation(shop);
+      const radiusKm = getShopRadiusKm(shop);
+      const showInlineAlert = shop.alerted && hasItems && !shop.alertDismissed;
+      const coordsValue = hasLoc ? `${shop.lat}, ${shop.lng}` : '';
+      const cardCls = showInlineAlert ? 'gps-shop-item alerting' : (hasItems ? 'gps-shop-item ready' : 'gps-shop-item');
+
+      return `
+      <div class="${cardCls}">
+        <span class="gps-lbl-tiny">கடையின் பெயர்:</span>
+        <div class="gps-shop-title-row">
+          <span class="gps-shop-name">${escapeHtml(shop.name)}</span>
+
+          ${showInlineAlert ? `<span class="gbadge gbadge-red">🔔 அலர்ட்!</span>` : ''}
+
+          ${hasLoc && shop.lastDistance !== null ? `
+            <span class="gbadge gbadge-blue">${shop.lastDistance} கி.மீ</span>
+          ` : ''}
+
+          <span class="gbadge gbadge-amber">எல்லை: ${radiusKm} கி.மீ</span>
+
+          ${!hasLoc ? `
+            <span class="gbadge gbadge-orange">Location இல்லை</span>
+          ` : hasItems ? `
+            <span class="gbadge gbadge-green">அலர்ட் தயார்</span>
+          ` : `
+            <span class="gbadge gbadge-gray">அலர்ட் இல்லை</span>
+          `}
+        </div>
+
+        ${hasItems ? renderShopItemsTable(shop.items) : ''}
+
+        ${editingShopId === shop.id ? `
+          <div class="gps-edit-box">
+            <div>
+              <label class="gps-fld-lbl">கடையின் பெயர்</label>
+              <input type="text" id="gps-edit-name-${shop.id}" value="${escapeHtml(shop.name)}" class="gps-inp">
+            </div>
+
+            <div>
+              <label class="gps-fld-lbl">Google Maps Location (Latitude, Longitude)</label>
+              <input type="text" id="gps-edit-coords-${shop.id}" value="${escapeHtml(coordsValue)}" placeholder="எ.கா: 11.390690, 77.891445" class="gps-inp">
+              <button type="button" data-gps-act="editLoc" data-id="${shop.id}" class="gbtn gbtn-slate">தற்போதைய GPS எடு</button>
+            </div>
+
+            <div>
+              <label class="gps-fld-lbl">அலர்ட் தூரம் (கி.மீ - Alert Km)</label>
+              <input type="number" id="gps-edit-km-${shop.id}" step="0.1" min="0.1" value="${radiusKm}" class="gps-inp">
+            </div>
+
+            <div>
+              <label class="gps-fld-lbl">வாங்க வேண்டிய பொருட்கள்</label>
+              <textarea id="gps-edit-items-${shop.id}" rows="4" placeholder="வாங்க வேண்டிய பொருட்களை இங்கே எழுதவும்..." class="gps-ta">${escapeHtml(shop.items)}</textarea>
+            </div>
+
+            <div class="gps-btn-row">
+              <button type="button" data-gps-act="saveEdit" data-id="${shop.id}" class="gbtn gbtn-green">சேமி</button>
+              <button type="button" data-gps-act="cancelEdit" data-id="${shop.id}" class="gbtn gbtn-gray">ரத்து</button>
+            </div>
+          </div>
+        ` : `
+          <div class="gps-btn-row" style="margin-top:10px">
+            <button type="button" data-gps-act="startEdit" data-id="${shop.id}" class="gbtn gbtn-blue">
+              EDIT
+            </button>
+
+            ${hasItems ? `
+              <button type="button" data-gps-act="simAlert" data-id="${shop.id}" class="gbtn gbtn-soft-indigo">
+                அலர்ட் சோதனை
+              </button>
+            ` : ''}
+
+            ${shop.alerted && hasItems ? `
+              <button type="button" data-gps-act="resetAlert" data-id="${shop.id}" class="gbtn gbtn-amber">
+                மீண்டும் அலர்ட்
+              </button>
+            ` : ''}
+
+            ${confirmDeleteId === shop.id ? `
+              <span class="gps-del-confirm">
+                <span style="font-size:11px;font-weight:800;color:#b91c1c">நீக்கவா?</span>
+                <button type="button" data-gps-act="confirmDel" data-id="${shop.id}" class="gbtn gbtn-red">ஆம்</button>
+                <button type="button" data-gps-act="cancelDel" data-id="${shop.id}" class="gbtn gbtn-muted">இல்லை</button>
+              </span>
+            ` : `
+              <button type="button" data-gps-act="askDel" data-id="${shop.id}" class="gbtn gbtn-soft-red">
+                நீக்கு
+              </button>
+            `}
+          </div>
+        `}
+
+        <div class="gps-loc-txt">
+          ${hasLoc ? `Location: ${shop.lat}, ${shop.lng}` : `Location: சேர்க்கப்படவில்லை (EDIT அழுத்தி GPS சேர்க்கவும்)`}
+        </div>
+
+        ${showInlineAlert ? `
+          <div class="gps-alert-box">
+            <div style="font-weight:800;font-size:12.5px;margin-bottom:4px">🔔 ${shop.nearAlerted ? '50மீ அருகில் உள்ளீர்கள்!' : radiusKm + ' கி.மீ எல்லை அலர்ட்!'} (${shop.lastDistance} கி.மீ)</div>
+            <div style="font-size:12px;color:#1e293b;margin-bottom:8px"><strong>${escapeHtml(shop.name)}</strong> கடையில் வாங்க வேண்டிய பொருட்களை நினைவில் கொள்ளவும்.</div>
+            <button type="button" data-gps-act="dismissAlert" data-id="${shop.id}" class="gbtn gbtn-red" style="padding:6px 12px;font-size:12px">
+              அலர்ட் மறை (OK)
+            </button>
+          </div>
+        ` : ''}
+      </div>
+    `}).join('');
+  }
+
+  document.getElementById("gpsOv").addEventListener("click", function(e) {
+    const btn = e.target.closest("[data-gps-act]");
+    if (!btn) return;
+    const act = btn.getAttribute("data-gps-act");
+    const id = Number(btn.getAttribute("data-id"));
+
+    if (act === "toggle") toggleTracking();
+    else if (act === "toggleNewShop") setNewShopOpen(!isNewShopOpen);
+    else if (act === "resetAll") resetAllAlerts();
+    else if (act === "curLoc") useCurrentLocation();
+    else if (act === "addShop") addShop();
+    else if (act === "editLoc") useCurrentLocationForEdit(id);
+    else if (act === "saveEdit") saveEditedItems(id);
+    else if (act === "cancelEdit") cancelEdit();
+    else if (act === "startEdit") startEditItems(id);
+    else if (act === "simAlert") simulateShopAlert(id);
+    else if (act === "resetAlert") resetAlert(id);
+    else if (act === "askDel") askDeleteShop(id);
+    else if (act === "confirmDel") confirmDeleteShop(id);
+    else if (act === "cancelDel") cancelDeleteShop();
+    else if (act === "dismissAlert") dismissAlert(id);
+  });
+
+  window.GpsApp = {
+    startTracking,
+    stopTracking,
+    toggleTracking,
+    syncFromNaveenList,
+    renameShopVendor,
+    resetAllAlerts,
+    useCurrentLocation,
+    useCurrentLocationForEdit,
+    addShop,
+    startEditItems,
+    cancelEdit,
+    saveEditedItems,
+    askDeleteShop,
+    cancelDeleteShop,
+    confirmDeleteShop,
+    dismissAlert,
+    resetAlert,
+    simulateShopAlert
+  };
+
+  if (window.NaveenListData && typeof window.NaveenListData.getItems === "function") {
+    syncFromNaveenList(window.NaveenListData.getItems(), { createMissing: true });
+  }
+  renderShops();
+
+  var ov = document.getElementById("gpsOv");
+  document.getElementById("btnGpsAdd").addEventListener("click", function(){
+    loadGpsShops();
+    if (window.NaveenListData && typeof window.NaveenListData.getItems === "function") {
+      syncFromNaveenList(window.NaveenListData.getItems(), { createMissing: true });
+    }
+    setNewShopOpen(false);
+    renderShops();
+    ov.style.display = "flex";
+    scrollGpsListTop();
+  });
+  document.getElementById("btnGpsClose").addEventListener("click", function(){
+    ov.style.display = "none";
+  });
+})();
+</script>
+</body>
+</html>
